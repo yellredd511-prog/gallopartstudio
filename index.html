@@ -57,6 +57,14 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
 .profile-form textarea{min-height:75px;resize:vertical}
 .profile-save{width:100%;margin-top:16px;padding:13px;border:0;background:var(--navy);color:#fff}
 #profileMessage{font-size:12px;min-height:18px}
+.orders-section{display:none;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.orders-section h3{font:normal 23px Georgia,serif;color:var(--navy);margin:0 0 7px}
+.orders-intro{margin:0 0 12px}
+.order-entry{border:1px solid var(--line);padding:13px;margin:10px 0;background:#fff}
+.order-entry-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
+.order-entry strong{color:var(--navy);font-size:13px}
+.order-status{font-size:11px;background:var(--cream);padding:5px 8px;color:var(--navy);white-space:nowrap}
+.order-meta{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
 .auth-forgot{display:block;border:0;background:none;color:var(--navy);text-decoration:underline;padding:10px 0 0;cursor:pointer;font-size:13px}
 </style>
 </head>
@@ -111,6 +119,11 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
       <button class="profile-save" id="profileSave" type="submit">Save profile</button>
       <p id="profileMessage" aria-live="polite"></p>
     </form>
+    <section class="orders-section" id="ordersSection" aria-labelledby="ordersTitle">
+      <h3 id="ordersTitle">My Orders</h3>
+      <p class="orders-intro" id="ordersIntro">Your custom painting orders will appear here.</p>
+      <div id="ordersList" aria-live="polite"></div>
+    </section>
     <button class="auth-switch" id="authSwitch" type="button">Create an account</button>
     <button class="auth-logout" id="authLogout" type="button" style="display:none">Sign Out</button>
   </div>
@@ -172,6 +185,73 @@ async function loadProfile(user) {
   $('#profileCountry').value = data?.country || '';
   $('#profileAddress').value = data?.shipping_address || '';
   profileText();
+}
+
+function orderStatusLabel(status) {
+  const tr = currentLang === 'tr';
+  const labels = {
+    'Received': tr ? 'Alındı' : 'Received',
+    'In progress': tr ? 'Hazırlanıyor' : 'In progress',
+    'Painting': tr ? 'Boyanıyor' : 'Painting',
+    'Shipped': tr ? 'Kargoya verildi' : 'Shipped',
+    'Delivered': tr ? 'Teslim edildi' : 'Delivered',
+    'Cancelled': tr ? 'İptal edildi' : 'Cancelled'
+  };
+  return labels[status] || status || (tr ? 'Durum bekleniyor' : 'Status pending');
+}
+
+async function loadOrders(user) {
+  const section = $('#ordersSection');
+  const list = $('#ordersList');
+  const intro = $('#ordersIntro');
+  const tr = currentLang === 'tr';
+  section.style.display = 'block';
+  intro.textContent = tr ? 'Siparişleriniz burada görüntülenecek.' : 'Your custom painting orders will appear here.';
+  list.textContent = tr ? 'Siparişler yükleniyor...' : 'Loading orders...';
+
+  const { data, error } = await authClient.from('customer_orders')
+    .select('id, status, painting_style, canvas_size, surface, subjects, notes, quoted_price, currency, created_at')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    list.textContent = (tr ? 'Siparişler yüklenemedi: ' : 'Could not load orders: ') + error.message;
+    return;
+  }
+  list.replaceChildren();
+  if (!data || data.length === 0) {
+    intro.textContent = tr ? 'Henüz hesabınıza bağlı bir sipariş bulunmuyor.' : 'You do not have any orders yet.';
+    return;
+  }
+  intro.textContent = tr ? `${data.length} sipariş bulundu.` : `${data.length} order(s) found.`;
+  data.forEach(order => {
+    const card = document.createElement('article');
+    card.className = 'order-entry';
+    const head = document.createElement('div');
+    head.className = 'order-entry-head';
+    const title = document.createElement('strong');
+    title.textContent = (tr ? 'Sipariş ' : 'Order ') + String(order.id).slice(0, 8).toUpperCase();
+    const status = document.createElement('span');
+    status.className = 'order-status';
+    status.textContent = orderStatusLabel(order.status);
+    head.append(title, status);
+    const meta = document.createElement('div');
+    meta.className = 'order-meta';
+    const date = order.created_at ? new Date(order.created_at).toLocaleDateString(tr ? 'tr-TR' : 'en-US') : '';
+    const details = [];
+    if (date) details.push((tr ? 'Tarih: ' : 'Date: ') + date);
+    if (order.painting_style) details.push((tr ? 'Tarz: ' : 'Style: ') + order.painting_style);
+    if (order.canvas_size) details.push((tr ? 'Ölçü: ' : 'Size: ') + order.canvas_size);
+    if (order.surface) details.push((tr ? 'Yüzey: ' : 'Surface: ') + order.surface);
+    if (order.subjects) details.push((tr ? 'Konu: ' : 'Subjects: ') + order.subjects);
+    if (order.notes) details.push((tr ? 'Not: ' : 'Notes: ') + order.notes);
+    if (order.quoted_price !== null && order.quoted_price !== undefined) {
+      details.push((tr ? 'Teklif: ' : 'Quote: ') + order.quoted_price + ' ' + (order.currency || 'USD'));
+    }
+    meta.textContent = details.join(' · ') || (tr ? 'Ek detay yok.' : 'No additional details.');
+    card.append(head, meta);
+    list.append(card);
+  });
 }
 
 profileForm.addEventListener('submit', async (e) => {
@@ -262,7 +342,10 @@ async function refreshAuth() {
     authSwitch.style.display = 'none';
     $('#forgotPassword').style.display = 'none';
     await loadProfile(user);
+    await loadOrders(user);
   } else {
+    $('#ordersSection').style.display = 'none';
+    $('#ordersList').replaceChildren();
     profileForm.style.display = 'none';
     authForm.style.display = 'block';
     authSwitch.style.display = 'inline-block';
@@ -356,6 +439,9 @@ const previousTranslate = translate;
 translate = function(lang) {
   previousTranslate(lang);
   authText();
+  const tr = lang === 'tr';
+  $('#ordersTitle').textContent = tr ? 'Siparişlerim' : 'My Orders';
+  $('#ordersIntro').textContent = tr ? 'Siparişleriniz burada görüntülenecek.' : 'Your custom painting orders will appear here.';
   refreshAuth();
 };
 authClient.auth.onAuthStateChange((event) => {

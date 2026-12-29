@@ -51,6 +51,7 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
 .auth-submit{width:100%;margin-top:12px;padding:14px;border:0;background:var(--navy);color:#fff}
 .auth-switch,.auth-logout{border:0;background:none;color:var(--navy);text-decoration:underline;padding:12px 0 0}
 #authMessage{overflow-wrap:anywhere}
+.auth-forgot{display:block;border:0;background:none;color:var(--navy);text-decoration:underline;padding:10px 0 0;cursor:pointer;font-size:13px}
 </style>
 </head>
 <body>
@@ -90,6 +91,7 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
       <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password" minlength="6" required>
       <button class="auth-submit" id="authSubmit" type="submit">Sign In</button>
     </form>
+    <button class="auth-forgot" id="forgotPassword" type="button">Forgot password?</button>
     <p id="authMessage" aria-live="polite"></p>
     <button class="auth-switch" id="authSwitch" type="button">Create an account</button>
     <button class="auth-logout" id="authLogout" type="button" style="display:none">Sign Out</button>
@@ -123,12 +125,53 @@ const accountButton = $('#accountButton');
 
 function authText() {
   const tr = currentLang === 'tr';
-  $('#authTitle').textContent = authMode === 'login' ? (tr ? 'Giriş Yap' : 'Sign In') : (tr ? 'Hesap Oluştur' : 'Create Account');
-  $('#authDescription').textContent = tr ? 'GallopArtStudio hesabınıza hoş geldiniz.' : 'Welcome to GallopArtStudio.';
-  authEmail.placeholder = tr ? 'E-posta adresi' : 'Email address';
+  const title = $('#authTitle');
+  const description = $('#authDescription');
+  const submit = $('#authSubmit');
+  const forgot = $('#forgotPassword');
+
+  if (authMode === 'reset-request') {
+    title.textContent = tr ? 'Şifremi Unuttum' : 'Reset Password';
+    description.textContent = tr ? 'Şifre sıfırlama bağlantısını almak için e-posta adresini yaz.' : 'Enter your email address to receive a password reset link.';
+    authEmail.style.display = 'block';
+    authEmail.required = true;
+    authPassword.style.display = 'none';
+    authPassword.required = false;
+    submit.textContent = tr ? 'Bağlantı Gönder' : 'Send Reset Link';
+    forgot.style.display = 'none';
+    authSwitch.style.display = 'inline-block';
+    authSwitch.textContent = tr ? 'Giriş ekranına dön' : 'Back to Sign In';
+    return;
+  }
+
+  if (authMode === 'reset-update') {
+    title.textContent = tr ? 'Yeni Şifre Belirle' : 'Set a New Password';
+    description.textContent = tr ? 'Hesabın için yeni bir şifre belirle.' : 'Choose a new password for your account.';
+    authEmail.style.display = 'none';
+    authEmail.required = false;
+    authPassword.style.display = 'block';
+    authPassword.required = true;
+    authPassword.value = '';
+    authPassword.placeholder = tr ? 'Yeni şifre (en az 6 karakter)' : 'New password (at least 6 characters)';
+    authPassword.autocomplete = 'new-password';
+    submit.textContent = tr ? 'Şifreyi Güncelle' : 'Update Password';
+    forgot.style.display = 'none';
+    authSwitch.style.display = 'none';
+    return;
+  }
+
+  title.textContent = authMode === 'login' ? (tr ? 'Giriş Yap' : 'Sign In') : (tr ? 'Hesap Oluştur' : 'Create Account');
+  description.textContent = tr ? 'GallopArtStudio hesabınıza hoş geldiniz.' : 'Welcome to GallopArtStudio.';
+  authEmail.style.display = 'block';
+  authEmail.required = true;
+  authPassword.style.display = 'block';
+  authPassword.required = true;
   authPassword.placeholder = tr ? 'Şifre' : 'Password';
-  $('#authSubmit').textContent = authMode === 'login' ? (tr ? 'Giriş Yap' : 'Sign In') : (tr ? 'Kayıt Ol' : 'Create Account');
+  authPassword.autocomplete = authMode === 'login' ? 'current-password' : 'new-password';
+  submit.textContent = authMode === 'login' ? (tr ? 'Giriş Yap' : 'Sign In') : (tr ? 'Kayıt Ol' : 'Create Account');
   authSwitch.textContent = authMode === 'login' ? (tr ? 'Hesap oluştur' : 'Create an account') : (tr ? 'Zaten hesabım var' : 'I already have an account');
+  authSwitch.style.display = 'inline-block';
+  forgot.style.display = authMode === 'login' ? 'block' : 'none';
   authLogout.textContent = tr ? 'Çıkış Yap' : 'Sign Out';
 }
 
@@ -137,11 +180,12 @@ async function refreshAuth() {
   const user = error ? null : data.user;
   accountButton.textContent = user ? (currentLang === 'tr' ? 'Hesabım' : 'My Account') : (currentLang === 'tr' ? 'Giriş Yap' : 'Sign In');
   authLogout.style.display = user ? 'inline-block' : 'none';
-  if (user) {
+  if (user && authMode !== 'reset-update') {
     $('#authTitle').textContent = currentLang === 'tr' ? 'Hesabım' : 'My Account';
     $('#authDescription').textContent = user.email || '';
     authForm.style.display = 'none';
     authSwitch.style.display = 'none';
+    $('#forgotPassword').style.display = 'none';
   } else {
     authForm.style.display = 'block';
     authSwitch.style.display = 'inline-block';
@@ -158,8 +202,15 @@ accountButton.addEventListener('click', async () => {
 });
 $('#closeAuth').addEventListener('click', () => { authModal.style.display = 'none'; });
 authModal.addEventListener('click', e => { if (e.target === authModal) authModal.style.display = 'none'; });
+$('#forgotPassword').addEventListener('click', () => {
+  authMode = 'reset-request';
+  authMessage.textContent = '';
+  authPassword.value = '';
+  authText();
+});
 authSwitch.addEventListener('click', () => {
-  authMode = authMode === 'login' ? 'signup' : 'login';
+  if (authMode === 'reset-request') authMode = 'login';
+  else authMode = authMode === 'login' ? 'signup' : 'login';
   authMessage.textContent = '';
   authPassword.value = '';
   authText();
@@ -174,21 +225,40 @@ authForm.addEventListener('submit', async e => {
   authMessage.textContent = tr ? 'İşlem yapılıyor...' : 'Please wait...';
   let result;
   try {
-    if (authMode === 'login') {
+    if (authMode === 'reset-request') {
+      result = await authClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (result.error) authMessage.textContent = result.error.message;
+      else authMessage.textContent = tr ? 'Şifre yenileme bağlantısı e-posta adresine gönderildiyse gelen kutunu kontrol et.' : 'If an account exists for this email, a password reset link has been sent. Check your inbox.';
+    } else if (authMode === 'reset-update') {
+      result = await authClient.auth.updateUser({ password });
+      if (result.error) authMessage.textContent = result.error.message;
+      else {
+        authMessage.textContent = tr ? 'Şifren güncellendi. Artık yeni şifrenle giriş yapabilirsin.' : 'Your password has been updated. You can now sign in with your new password.';
+        authMode = 'login';
+        authPassword.value = '';
+        authText();
+      }
+    } else if (authMode === 'login') {
       result = await authClient.auth.signInWithPassword({ email, password });
+      if (result.error) authMessage.textContent = result.error.message;
+      else {
+        authMessage.textContent = tr ? 'Giriş başarılı!' : 'Successfully signed in!';
+        await refreshAuth();
+      }
     } else {
       result = await authClient.auth.signUp({
         email, password,
         options: { emailRedirectTo: window.location.origin + window.location.pathname }
       });
-    }
-    if (result.error) {
-      authMessage.textContent = result.error.message;
-    } else if (authMode === 'signup' && !result.data.session) {
-      authMessage.textContent = tr ? 'Kayıt başarılı. E-postanı kontrol ederek hesabını doğrula.' : 'Account created. Check your email to confirm your account.';
-    } else {
-      authMessage.textContent = tr ? 'Giriş başarılı!' : 'Successfully signed in!';
-      await refreshAuth();
+      if (result.error) authMessage.textContent = result.error.message;
+      else if (!result.data.session) {
+        authMessage.textContent = tr ? 'Kayıt başarılı. E-postanı kontrol ederek hesabını doğrula.' : 'Account created. Check your email to confirm your account.';
+      } else {
+        authMessage.textContent = tr ? 'Kayıt başarılı!' : 'Successfully signed up!';
+        await refreshAuth();
+      }
     }
   } catch (err) {
     authMessage.textContent = err.message || (tr ? 'Bir hata oluştu.' : 'Something went wrong.');
@@ -210,7 +280,17 @@ translate = function(lang) {
   authText();
   refreshAuth();
 };
-authClient.auth.onAuthStateChange(() => { refreshAuth(); });
+authClient.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    authMode = 'reset-update';
+    authModal.style.display = 'flex';
+    authMessage.textContent = '';
+    authForm.style.display = 'block';
+    authText();
+  } else {
+    refreshAuth();
+  }
+});
 refreshAuth();
 </script>
 </body></html>

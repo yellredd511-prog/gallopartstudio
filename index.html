@@ -51,6 +51,12 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
 .auth-submit{width:100%;margin-top:12px;padding:14px;border:0;background:var(--navy);color:#fff}
 .auth-switch,.auth-logout{border:0;background:none;color:var(--navy);text-decoration:underline;padding:12px 0 0}
 #authMessage{overflow-wrap:anywhere}
+.profile-form{display:none;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.profile-form label{display:block;font-size:12px;font-weight:bold;color:var(--navy);margin:12px 0 5px}
+.profile-form input,.profile-form textarea{width:100%;padding:12px;border:1px solid #d7dcdf;background:#fff;color:var(--ink)}
+.profile-form textarea{min-height:75px;resize:vertical}
+.profile-save{width:100%;margin-top:16px;padding:13px;border:0;background:var(--navy);color:#fff}
+#profileMessage{font-size:12px;min-height:18px}
 .auth-forgot{display:block;border:0;background:none;color:var(--navy);text-decoration:underline;padding:10px 0 0;cursor:pointer;font-size:13px}
 </style>
 </head>
@@ -93,6 +99,18 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
     </form>
     <button class="auth-forgot" id="forgotPassword" type="button">Forgot password?</button>
     <p id="authMessage" aria-live="polite"></p>
+    <form class="profile-form" id="profileForm">
+      <label for="profileName">Full name</label>
+      <input id="profileName" type="text" autocomplete="name" placeholder="Your full name">
+      <label for="profilePhone">Phone</label>
+      <input id="profilePhone" type="tel" autocomplete="tel" placeholder="Phone number">
+      <label for="profileCountry">Country</label>
+      <input id="profileCountry" type="text" autocomplete="country-name" placeholder="Country">
+      <label for="profileAddress">Shipping address</label>
+      <textarea id="profileAddress" autocomplete="street-address" placeholder="Your shipping address"></textarea>
+      <button class="profile-save" id="profileSave" type="submit">Save profile</button>
+      <p id="profileMessage" aria-live="polite"></p>
+    </form>
     <button class="auth-switch" id="authSwitch" type="button">Create an account</button>
     <button class="auth-logout" id="authLogout" type="button" style="display:none">Sign Out</button>
   </div>
@@ -122,6 +140,61 @@ const authPassword = $('#authPassword');
 const authSwitch = $('#authSwitch');
 const authLogout = $('#authLogout');
 const accountButton = $('#accountButton');
+const profileForm = $('#profileForm');
+const profileMessage = $('#profileMessage');
+
+function profileText() {
+  const tr = currentLang === 'tr';
+  const labels = [
+    ['profileName', 'Ad Soyad', 'Full name', 'Adınız soyadınız'],
+    ['profilePhone', 'Telefon', 'Phone', 'Telefon numaranız'],
+    ['profileCountry', 'Ülke', 'Country', 'Ülkeniz'],
+    ['profileAddress', 'Teslimat adresi', 'Shipping address', 'Teslimat adresiniz']
+  ];
+  labels.forEach(([id, trLabel, enLabel, placeholder]) => {
+    const input = $('#' + id);
+    input.previousElementSibling.textContent = tr ? trLabel : enLabel;
+    input.placeholder = tr ? placeholder : (id === 'profileName' ? 'Your full name' : id === 'profilePhone' ? 'Phone number' : id === 'profileCountry' ? 'Country' : 'Your shipping address');
+  });
+  $('#profileSave').textContent = tr ? 'Profili Kaydet' : 'Save profile';
+}
+
+async function loadProfile(user) {
+  const { data, error } = await authClient.from('customer_profiles')
+    .select('full_name, phone, country, shipping_address')
+    .eq('id', user.id).maybeSingle();
+  if (error) {
+    profileMessage.textContent = error.message;
+    return;
+  }
+  $('#profileName').value = data?.full_name || '';
+  $('#profilePhone').value = data?.phone || '';
+  $('#profileCountry').value = data?.country || '';
+  $('#profileAddress').value = data?.shipping_address || '';
+  profileText();
+}
+
+profileForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { data: userData, error: userError } = await authClient.auth.getUser();
+  if (userError || !userData.user) {
+    profileMessage.textContent = currentLang === 'tr' ? 'Oturum bulunamadı. Yeniden giriş yap.' : 'Session not found. Please sign in again.';
+    return;
+  }
+  const save = $('#profileSave');
+  save.disabled = true;
+  profileMessage.textContent = currentLang === 'tr' ? 'Kaydediliyor...' : 'Saving...';
+  const { error } = await authClient.from('customer_profiles').upsert({
+    id: userData.user.id,
+    full_name: $('#profileName').value.trim(),
+    phone: $('#profilePhone').value.trim(),
+    country: $('#profileCountry').value.trim(),
+    shipping_address: $('#profileAddress').value.trim(),
+    updated_at: new Date().toISOString()
+  });
+  profileMessage.textContent = error ? error.message : (currentLang === 'tr' ? 'Profilin kaydedildi.' : 'Your profile has been saved.');
+  save.disabled = false;
+});
 
 function authText() {
   const tr = currentLang === 'tr';
@@ -173,6 +246,7 @@ function authText() {
   authSwitch.style.display = 'inline-block';
   forgot.style.display = authMode === 'login' ? 'block' : 'none';
   authLogout.textContent = tr ? 'Çıkış Yap' : 'Sign Out';
+  profileText();
 }
 
 async function refreshAuth() {
@@ -184,9 +258,12 @@ async function refreshAuth() {
     $('#authTitle').textContent = currentLang === 'tr' ? 'Hesabım' : 'My Account';
     $('#authDescription').textContent = user.email || '';
     authForm.style.display = 'none';
+    profileForm.style.display = 'block';
     authSwitch.style.display = 'none';
     $('#forgotPassword').style.display = 'none';
+    await loadProfile(user);
   } else {
+    profileForm.style.display = 'none';
     authForm.style.display = 'block';
     authSwitch.style.display = 'inline-block';
     authText();
@@ -271,6 +348,7 @@ authLogout.addEventListener('click', async () => {
   if (error) { authMessage.textContent = error.message; return; }
   authMode = 'login';
   authMessage.textContent = currentLang === 'tr' ? 'Çıkış yapıldı.' : 'Signed out.';
+  profileForm.style.display = 'none';
   await refreshAuth();
 });
 

@@ -376,5 +376,182 @@ if (new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery
   authText();
 }
 refreshAuth();
+  // ================= ADMIN PANEL =================
+
+$('#adminOpen').addEventListener('click', async () => {
+  const { data: { user }, error: authError } =
+    await authClient.auth.getUser();
+
+  if (authError || !user || user.email !== 'yellredd511@gmail.com') {
+    alert('Admin access denied.');
+    return;
+  }
+
+  authModal.style.display = 'none';
+
+  let panel = document.getElementById('adminPanel');
+
+  if (!panel) {
+    panel = document.createElement('div');
+    panel.id = 'adminPanel';
+
+    panel.style.cssText = `
+      position:fixed;
+      inset:0;
+      z-index:99999;
+      background:#f4f1eb;
+      overflow-y:auto;
+      padding:25px;
+      color:#172b3b;
+      font-family:Arial,sans-serif;
+    `;
+
+    panel.innerHTML = `
+      <div style="max-width:1100px;margin:auto">
+        <div style="display:flex;justify-content:space-between;
+        align-items:center;flex-wrap:wrap;gap:15px">
+          <h1>GallopArtStudio Admin</h1>
+          <div>
+            <button id="adminRefresh"
+            style="padding:12px 18px;cursor:pointer">
+              Refresh Orders
+            </button>
+            <button id="adminClose"
+            style="padding:12px 18px;cursor:pointer">
+              Close
+            </button>
+          </div>
+        </div>
+
+        <p id="adminStatus">Loading orders...</p>
+        <div id="adminOrders"></div>
+      </div>
+    `;
+
+    document.body.appendChild(panel);
+
+    document.getElementById('adminClose').onclick = () => {
+      panel.style.display = 'none';
+    };
+
+    document.getElementById('adminRefresh').onclick =
+      loadAdminOrders;
+  }
+
+  panel.style.display = 'block';
+  await loadAdminOrders();
+});
+
+async function loadAdminOrders() {
+  const status = document.getElementById('adminStatus');
+  const container = document.getElementById('adminOrders');
+
+  status.textContent = 'Loading orders...';
+  container.innerHTML = '';
+
+  const { data: { user }, error: authError } =
+    await authClient.auth.getUser();
+
+  if (authError || !user || user.email !== 'yellredd511@gmail.com') {
+    status.textContent = 'Admin access denied.';
+    return;
+  }
+
+  const { data: orders, error } = await authClient
+    .from('orders')
+    .select('*')
+    .limit(100);
+
+  if (error) {
+    status.textContent = 'Could not load orders: ' + error.message;
+    return;
+  }
+
+  if (!orders || orders.length === 0) {
+    status.textContent = 'No orders found.';
+    return;
+  }
+
+  status.textContent = orders.length + ' order(s) found.';
+
+  for (const order of orders) {
+    const card = document.createElement('div');
+
+    card.style.cssText = `
+      background:white;
+      border:1px solid #ddd;
+      border-radius:10px;
+      padding:22px;
+      margin:18px 0;
+      box-shadow:0 2px 8px rgba(0,0,0,.05);
+    `;
+
+    const heading = document.createElement('h2');
+    heading.textContent = 'Order #' + (order.id || 'N/A');
+    card.appendChild(heading);
+
+    const details = [
+      ['Customer', order.customer_email],
+      ['Date', order.created_at],
+      ['Painting style', order.painting_style || order.style],
+      ['Canvas size', order.canvas_size],
+      ['Surface', order.surface],
+      ['People / subjects', order.people || order.subjects],
+      ['Notes', order.notes]
+    ];
+
+    for (const [label, value] of details) {
+      const p = document.createElement('p');
+      p.textContent = label + ': ' + (value || 'Not specified');
+      card.appendChild(p);
+    }
+
+    const photoTitle = document.createElement('h3');
+    photoTitle.textContent = 'Customer Photos';
+    card.appendChild(photoTitle);
+
+    let paths = order.photo_paths || [];
+
+    if (typeof paths === 'string') {
+      try {
+        paths = JSON.parse(paths);
+      } catch {
+        paths = [paths];
+      }
+    }
+
+    if (!Array.isArray(paths)) paths = [];
+
+    for (const path of paths) {
+      const { data, error: photoError } = await authClient
+        .storage
+        .from('order-photos')
+        .createSignedUrl(path, 3600);
+
+      if (photoError || !data?.signedUrl) {
+        const p = document.createElement('p');
+        p.textContent = 'Could not open photo: ' + path;
+        card.appendChild(p);
+        continue;
+      }
+
+      const link = document.createElement('a');
+      link.href = data.signedUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Open customer photo';
+      link.style.cssText = `
+        display:inline-block;
+        margin:5px 10px 10px 0;
+        color:#9b713c;
+        font-weight:bold;
+      `;
+
+      card.appendChild(link);
+    }
+
+    container.appendChild(card);
+  }
+}
 </script>
 </body></html>

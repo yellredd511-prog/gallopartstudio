@@ -263,23 +263,23 @@ async function refreshAuth() {
 
   authLogout.style.display = user ? 'inline-block' : 'none';
 
+async function refreshAuth() {
+  const { data, error } = await authClient.auth.getUser();
+  const user = error ? null : data.user;
+
+  accountButton.textContent = user
+    ? (currentLang === 'tr' ? 'Hesabım' : 'My Account')
+    : (currentLang === 'tr' ? 'Giriş Yap' : 'Sign In');
+
+  authLogout.style.display = user ? 'inline-block' : 'none';
+
   const adminButton = $('#adminOpen');
-  adminButton.style.display = 'none';
 
-  if (user) {
-    const { data: admin, error: adminError } = await authClient
-      .from('admin_users')
-      .select('user_id')
-      .eq('user_id', user.id)
-      .maybeSingle();
-
-    console.log('Giriş yapan kullanıcı:', user.id);
-console.log('Admin sorgusu sonucu:', admin);
-console.log('Admin sorgusu hatası:', adminError);
-
-if (admin) {
-  adminButton.style.display = 'block';
-}
+  if (user && user.email === 'yellredd511@gmail.com') {
+    adminButton.style.display = 'block';
+  } else {
+    adminButton.style.display = 'none';
+  }
 
   if (user && authMode !== 'recovery') {
     $('#authTitle').textContent =

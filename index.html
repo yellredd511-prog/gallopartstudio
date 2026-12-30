@@ -103,12 +103,29 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
     <button class="auth-close" id="closeAuth" type="button" aria-label="Close">&times;</button>
     <h2 id="authTitle">Sign In</h2>
     <p id="authDescription">Welcome to GallopArtStudio.</p>
-    <form id="authForm">
-      <input id="authEmail" type="email" autocomplete="email" placeholder="Email address" required>
-      <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password" minlength="6" required>
-      <input id="authPasswordConfirm" type="password" autocomplete="new-password" placeholder="Confirm new password" minlength="6" style="display:none">
-      <button class="auth-submit" id="authSubmit" type="submit">Sign In</button>
-    </form>
+<form id="authForm">
+  <input id="authEmail" type="email" autocomplete="email" placeholder="Email address" required>
+  <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password" minlength="6" required>
+  <input id="authPasswordConfirm" type="password" autocomplete="new-password" placeholder="Confirm new password" minlength="6" style="display:none">
+  <button class="auth-submit" id="authSubmit" type="submit">Sign In</button>
+</form>
+
+<div id="customerAccount" style="display:none;text-align:left;margin-top:20px">
+  <h3>My Profile / Profilim</h3>
+  <label>Full Name / Ad Soyad</label>
+  <input id="profileFullname" type="text" placeholder="Full name">
+  <label>Phone / Telefon</label>
+  <input id="profilePhone" type="tel" placeholder="Phone">
+  <label>Country / Ülke</label>
+  <input id="profileCountry" type="text" placeholder="Country">
+  <label>Shipping Address / Teslimat Adresi</label>
+  <textarea id="profileShipping" rows="3" placeholder="Shipping address"></textarea>
+  <button id="saveProfile" class="auth-submit" type="button">Save Profile / Profili Kaydet</button>
+  <p id="profileMessage"></p>
+  <hr>
+  <h3>My Orders / Siparişlerim</h3>
+  <div id="customerOrders">Loading orders...</div>
+</div>
     <p id="authMessage" aria-live="polite"></p>
     <button class="auth-switch" id="authForgot" type="button">Forgot password?</button>
     <button class="auth-switch" id="authSwitch" type="button">Create an account</button>

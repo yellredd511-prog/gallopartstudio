@@ -4,14 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GallopArtStudio — Custom Oil Paintings From Your Photo</title>
 <meta name="description" content="Turn your favourite photo into a hand-painted oil painting. Commission a custom portrait or shop original artwork at GallopArtStudio.">
-
 <style>
-  #authModal .auth-panel {
-  max-height: 85vh;
-  overflow-y: auto;
-  padding: 25px;
-  box-sizing: border-box;
-}
 :root{--navy:#172b3b;--blue:#25465b;--gold:#c59a5b;--cream:#f7f5f0;--ink:#20252a;--muted:#68737b;--line:#e5e6e4;--white:#fff;--green:#3b725d}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:#fff;font-family:Arial,Helvetica,sans-serif}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}
 .announcement{background:var(--navy);color:#fff;text-align:center;padding:10px 16px;font-size:12px;letter-spacing:.25px}
@@ -58,21 +51,6 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
 .auth-submit{width:100%;margin-top:12px;padding:14px;border:0;background:var(--navy);color:#fff}
 .auth-switch,.auth-logout{border:0;background:none;color:var(--navy);text-decoration:underline;padding:12px 0 0}
 #authMessage{overflow-wrap:anywhere}
-.profile-form{display:none;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
-.profile-form label{display:block;font-size:12px;font-weight:bold;color:var(--navy);margin:12px 0 5px}
-.profile-form input,.profile-form textarea{width:100%;padding:12px;border:1px solid #d7dcdf;background:#fff;color:var(--ink)}
-.profile-form textarea{min-height:75px;resize:vertical}
-.profile-save{width:100%;margin-top:16px;padding:13px;border:0;background:var(--navy);color:#fff}
-#profileMessage{font-size:12px;min-height:18px}
-.orders-section{display:none;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
-.orders-section h3{font:normal 23px Georgia,serif;color:var(--navy);margin:0 0 7px}
-.orders-intro{margin:0 0 12px}
-.order-entry{border:1px solid var(--line);padding:13px;margin:10px 0;background:#fff}
-.order-entry-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}
-.order-entry strong{color:var(--navy);font-size:13px}
-.order-status{font-size:11px;background:var(--cream);padding:5px 8px;color:var(--navy);white-space:nowrap}
-.order-meta{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
-.auth-forgot{display:block;border:0;background:none;color:var(--navy);text-decoration:underline;padding:10px 0 0;cursor:pointer;font-size:13px}
 </style>
 </head>
 <body>
@@ -80,21 +58,10 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
 <header>
 <a class="brand" href="#">GALLOPARTSTUDIO<small>PERSONALIZED OIL PAINTINGS</small></a>
 <nav><a href="#how" data-en="How it works" data-tr="Nasıl çalışır?">How it works</a><a href="#shop" data-en="Shop paintings" data-tr="Tablolar">Shop paintings</a><a href="#reviews" data-en="Reviews" data-tr="Yorumlar">Reviews</a><a href="#faq" data-en="FAQ" data-tr="SSS">FAQ</a></nav>
-<div class="head-actions"><button class="language" id="language">TR</button><button class="language" id="accountButton" type="button">Sign In</button>
-<button class="language" id="adminButton" type="button" style="display:none">Admin Panel</button>
-<button class="bag" id="bag">Cart (<span id="count">0</span>)</button>
-</div>
+<div class="head-actions"><button class="language" id="language">TR</button><button class="language" id="accountButton" type="button">Sign In</button><button class="bag" id="bag">Cart (<span id="count">0</span>)</button></div>
 </header>
-  <div class="auth-overlay" id="adminModal" style="display:none">
-  <div class="auth-panel" style="max-width:900px">
-    <button type="button" id="adminClose" class="auth-close">×</button>
-    <h2>Admin Panel</h2>
-    <p>Customer Orders</p>
-    <div id="adminOrdersList">Loading orders...</div>
-  </div>
-</div>
-
-  <section class="hero"><div class="hero-inner"><div class="hero-copy"><div class="kicker" data-en="Your photo. Our artists. A one-of-a-kind original." data-tr="Fotoğrafınız. Sanatçılarımız. Size özel özgün bir eser.">Your photo. Our artists. A one-of-a-kind original.</div><h1 data-en="Turn your favourite photo into an oil painting" data-tr="En sevdiğiniz fotoğrafı yağlı boya tabloya dönüştürün">Turn your favourite photo into an oil painting</h1><p data-en="Celebrate the people, pets and moments you love with a custom hand-painted artwork. Or find a ready-made painting for your home." data-tr="Sevdiğiniz insanları, hayvanları ve anları kişiye özel el yapımı tablolarla ölümsüzleştirin. Ya da eviniz için hazır bir eser keşfedin.">Celebrate the people, pets and moments you love with a custom hand-painted artwork. Or find a ready-made painting for your home.</p><div class="ctas"><a class="btn" href="#order" data-en="Create my painting" data-tr="Tablomu oluştur">Create my painting</a><a class="btn outline" href="#shop" data-en="Shop ready-made art" data-tr="Hazır tabloları keşfet">Shop ready-made art</a></div></div><div class="hero-photo" role="img" aria-label="Oil painting in an art gallery"></div></div></section>
+<main>
+<section class="hero"><div class="hero-inner"><div class="hero-copy"><div class="kicker" data-en="Your photo. Our artists. A one-of-a-kind original." data-tr="Fotoğrafınız. Sanatçılarımız. Size özel özgün bir eser.">Your photo. Our artists. A one-of-a-kind original.</div><h1 data-en="Turn your favourite photo into an oil painting" data-tr="En sevdiğiniz fotoğrafı yağlı boya tabloya dönüştürün">Turn your favourite photo into an oil painting</h1><p data-en="Celebrate the people, pets and moments you love with a custom hand-painted artwork. Or find a ready-made painting for your home." data-tr="Sevdiğiniz insanları, hayvanları ve anları kişiye özel el yapımı tablolarla ölümsüzleştirin. Ya da eviniz için hazır bir eser keşfedin.">Celebrate the people, pets and moments you love with a custom hand-painted artwork. Or find a ready-made painting for your home.</p><div class="ctas"><a class="btn" href="#order" data-en="Create my painting" data-tr="Tablomu oluştur">Create my painting</a><a class="btn outline" href="#shop" data-en="Shop ready-made art" data-tr="Hazır tabloları keşfet">Shop ready-made art</a></div></div><div class="hero-photo" role="img" aria-label="Oil painting in an art gallery"></div></div></section>
 <div class="proof"><div class="wrap proof-inner"><div><strong data-en="Hand-painted artwork" data-tr="El yapımı sanat eseri">Hand-painted artwork</strong><span data-en="Created by real artists" data-tr="Gerçek sanatçılar tarafından">Created by real artists</span></div><div><strong data-en="Made just for you" data-tr="Tamamen size özel">Made just for you</strong><span data-en="Personalized from your photo" data-tr="Fotoğrafınızdan kişiye özel">Personalized from your photo</span></div><div><strong data-en="Carefully packaged" data-tr="Özenle paketlenir">Carefully packaged</strong><span data-en="Prepared for its journey" data-tr="Yolculuğuna hazır şekilde">Prepared for its journey</span></div><div><strong data-en="Worldwide shipping" data-tr="Dünya çapında gönderim">Worldwide shipping</strong><span data-en="US · Europe · Türkiye" data-tr="ABD · Avrupa · Türkiye">US · Europe · Türkiye</span></div></div></div>
 <section class="section wrap center" id="how"><div class="kicker" data-en="A painting made personal" data-tr="Size özel bir tablo">A painting made personal</div><h2 class="section-title" data-en="Your story, beautifully painted" data-tr="Hikâyeniz, güzellikle resmedilsin">Your story, beautifully painted</h2><p class="sub" data-en="Choose the way you would like to bring art into your life. Commission a painting from your own photograph or shop our curated collection of original artwork." data-tr="Sanatı hayatınıza katmanın yolunu seçin. Kendi fotoğrafınızdan özel bir tablo yaptırın veya özgün eser koleksiyonumuzu keşfedin.">Choose the way you would like to bring art into your life. Commission a painting from your own photograph or shop our curated collection of original artwork.</p>
 <div class="choice-grid"><a class="choice" href="#order"><img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=1100&q=85" alt="Custom oil painting"><div class="choice-content"><h3 data-en="Custom oil paintings" data-tr="Fotoğrafınızdan yağlı boya">Custom oil paintings</h3><p data-en="Upload a photo and let our artists turn it into a meaningful original." data-tr="Fotoğrafınızı yükleyin; sanatçılarımız onu anlamlı, özgün bir tabloya dönüştürsün.">Upload a photo and let our artists turn it into a meaningful original.</p><span class="btn" data-en="Start your order →" data-tr="Siparişe başla →">Start your order →</span></div></a><a class="choice" href="#shop"><img src="https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?auto=format&fit=crop&w=1100&q=85" alt="Ready-made artwork"><div class="choice-content"><h3 data-en="Ready-made paintings" data-tr="Hazır tablolar">Ready-made paintings</h3><p data-en="Explore finished artwork and find a piece that feels like yours." data-tr="Tamamlanmış eserleri keşfedin ve size ait hissettiren tabloyu bulun.">Explore finished artwork and find a piece that feels like yours.</p><span class="btn" data-en="Explore collection →" data-tr="Koleksiyonu keşfet →">Explore collection →</span></div></a></div></section>
@@ -121,27 +88,11 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
     <form id="authForm">
       <input id="authEmail" type="email" autocomplete="email" placeholder="Email address" required>
       <input id="authPassword" type="password" autocomplete="current-password" placeholder="Password" minlength="6" required>
+      <input id="authPasswordConfirm" type="password" autocomplete="new-password" placeholder="Confirm new password" minlength="6" style="display:none">
       <button class="auth-submit" id="authSubmit" type="submit">Sign In</button>
     </form>
-    <button class="auth-forgot" id="forgotPassword" type="button">Forgot password?</button>
     <p id="authMessage" aria-live="polite"></p>
-    <form class="profile-form" id="profileForm">
-      <label for="profileName">Full name</label>
-      <input id="profileName" type="text" autocomplete="name" placeholder="Your full name">
-      <label for="profilePhone">Phone</label>
-      <input id="profilePhone" type="tel" autocomplete="tel" placeholder="Phone number">
-      <label for="profileCountry">Country</label>
-      <input id="profileCountry" type="text" autocomplete="country-name" placeholder="Country">
-      <label for="profileAddress">Shipping address</label>
-      <textarea id="profileAddress" autocomplete="street-address" placeholder="Your shipping address"></textarea>
-      <button class="profile-save" id="profileSave" type="submit">Save profile</button>
-      <p id="profileMessage" aria-live="polite"></p>
-    </form>
-    <section class="orders-section" id="ordersSection" aria-labelledby="ordersTitle">
-      <h3 id="ordersTitle">My Orders</h3>
-      <p class="orders-intro" id="ordersIntro">Your custom painting orders will appear here.</p>
-      <div id="ordersList" aria-live="polite"></div>
-    </section>
+    <button class="auth-switch" id="authForgot" type="button">Forgot password?</button>
     <button class="auth-switch" id="authSwitch" type="button">Create an account</button>
     <button class="auth-logout" id="authLogout" type="button" style="display:none">Sign Out</button>
   </div>
@@ -156,112 +107,9 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block
 document.querySelectorAll('.add').forEach(b=>b.addEventListener('click',()=>{cart.push(b.dataset.item);$('#count').textContent=cart.length;toast(currentLang==='en'?'Added to demo cart. Checkout is not connected yet.':'Demo sepete eklendi. Ödeme henüz bağlı değil.')}));
 $('#bag').addEventListener('click',()=>toast(currentLang==='en'?`Cart preview: ${cart.length} item(s). Checkout is not connected.`:`Sepet önizlemesi: ${cart.length} ürün. Ödeme bağlı değil.`));
 function price(){ $('#estimate').textContent='Quote'; }['size','surface','people'].forEach(id=>$('#'+id).addEventListener('change',price));
+$('#orderForm').addEventListener('submit',e=>{e.preventDefault();$('#formMsg').textContent='Request preview only: no photo or order has been sent. Live photo upload, final price confirmation and payment require the website backend and payment account.';});
 
-$('#orderForm').addEventListener('submit', async e => {
-  e.preventDefault();
-
-  const msg = $('#formMsg');
-  const photoPaths = [];
-
-  msg.textContent = currentLang === 'en'
-    ? 'Saving your order...'
-    : 'Siparişiniz kaydediliyor...';
-
-  try {
-    const { data: { user }, error: userError } =
-      await authClient.auth.getUser();
-
-    if (userError || !user) {
-      msg.textContent = currentLang === 'en'
-        ? 'Please sign in before placing an order.'
-        : 'Sipariş vermek için önce giriş yapmalısınız.';
-      return;
-    }
-
-    const files = Array.from($('#photo').files);
-
-    if (!files.length) {
-      msg.textContent = currentLang === 'en'
-        ? 'Please select at least one photo.'
-        : 'Lütfen en az bir fotoğraf seçin.';
-      return;
-    }
-
-    if ($('#size').selectedIndex === 0) {
-      msg.textContent = currentLang === 'en'
-        ? 'Please select a canvas size.'
-        : 'Lütfen bir tuval boyutu seçin.';
-      return;
-    }
-
-    for (const file of files) {
-      if (!file.type.startsWith('image/')) {
-        throw new Error('Only image files are allowed.');
-      }
-
-      if (file.size > 20 * 1024 * 1024) {
-        throw new Error('Each photo must be smaller than 20 MB.');
-      }
-    }
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const filePath = `${user.id}/${Date.now()}-${i}-${safeName}`;
-
-      const { error } = await authClient.storage
-        .from('order-photos')
-        .upload(filePath, file, {
-          cacheControl: '3600',
-          upsert: false,
-          contentType: file.type
-        });
-
-      if (error) throw error;
-
-      photoPaths.push(filePath);
-    }
-
-    const orderData = {
-      user_id: user.id,
-      style: $('#style').selectedOptions[0].textContent.trim(),
-      canvas_size: $('#size').selectedOptions[0].textContent.trim(),
-      surface: $('#surface').selectedOptions[0].textContent.trim(),
-      subjects: $('#people').selectedOptions[0].textContent.trim(),
-      notes: $('#notes').value.trim(),
-      photo_paths: photoPaths
-    };
-
-    const { error: orderError } = await authClient
-      .from('orders')
-      .insert(orderData);
-
-    if (orderError) throw orderError;
-
-    msg.textContent = currentLang === 'en'
-      ? 'Your order request has been saved successfully!'
-      : 'Sipariş talebiniz başarıyla kaydedildi!';
-
-    $('#orderForm').reset();
-
-  } catch (error) {
-    console.error(error);
-
-    if (photoPaths.length) {
-      const { error: cleanupError } = await authClient.storage
-        .from('order-photos')
-        .remove(photoPaths);
-
-      if (cleanupError) console.error(cleanupError);
-    }
-
-    msg.textContent = currentLang === 'en'
-      ? 'Order could not be saved: ' + error.message
-      : 'Sipariş kaydedilemedi: ' + error.message;
-  }
-});
-
-// Supabase customer authentication
+// Supabase customer authentication + password recovery
 const SUPABASE_URL = 'https://ixeswwgdcarqrzbqvsjp.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zxjqD7NdRFual1MXfJrJRA_EWby7lxG';
 const authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -271,244 +119,81 @@ const authForm = $('#authForm');
 const authMessage = $('#authMessage');
 const authEmail = $('#authEmail');
 const authPassword = $('#authPassword');
+const authPasswordConfirm = $('#authPasswordConfirm');
 const authSwitch = $('#authSwitch');
+const authForgot = $('#authForgot');
 const authLogout = $('#authLogout');
 const accountButton = $('#accountButton');
-const adminButton = $('#adminButton');
-const adminModal = $('#adminModal');
-const adminClose = $('#adminClose');
-const profileForm = $('#profileForm');
-const profileMessage = $('#profileMessage');
-
-function profileText() {
-  const tr = currentLang === 'tr';
-  const labels = [
-    ['profileName', 'Ad Soyad', 'Full name', 'Adınız soyadınız'],
-    ['profilePhone', 'Telefon', 'Phone', 'Telefon numaranız'],
-    ['profileCountry', 'Ülke', 'Country', 'Ülkeniz'],
-    ['profileAddress', 'Teslimat adresi', 'Shipping address', 'Teslimat adresiniz']
-  ];
-  labels.forEach(([id, trLabel, enLabel, placeholder]) => {
-    const input = $('#' + id);
-    input.previousElementSibling.textContent = tr ? trLabel : enLabel;
-    input.placeholder = tr ? placeholder : (id === 'profileName' ? 'Your full name' : id === 'profilePhone' ? 'Phone number' : id === 'profileCountry' ? 'Country' : 'Your shipping address');
-  });
-  $('#profileSave').textContent = tr ? 'Profili Kaydet' : 'Save profile';
-}
-
-async function loadProfile(user) {
-  const { data, error } = await authClient.from('customer_profiles')
-    .select('full_name, phone, country, shipping_address')
-    .eq('id', user.id).maybeSingle();
-  if (error) {
-    profileMessage.textContent = error.message;
-    return;
-  }
-  $('#profileName').value = data?.full_name || '';
-  $('#profilePhone').value = data?.phone || '';
-  $('#profileCountry').value = data?.country || '';
-  $('#profileAddress').value = data?.shipping_address || '';
-  profileText();
-}
-
-function orderStatusLabel(status) {
-  const tr = currentLang === 'tr';
-  const labels = {
-    'Received': tr ? 'Alındı' : 'Received',
-    'In progress': tr ? 'Hazırlanıyor' : 'In progress',
-    'Painting': tr ? 'Boyanıyor' : 'Painting',
-    'Shipped': tr ? 'Kargoya verildi' : 'Shipped',
-    'Delivered': tr ? 'Teslim edildi' : 'Delivered',
-    'Cancelled': tr ? 'İptal edildi' : 'Cancelled'
-  };
-  return labels[status] || status || (tr ? 'Durum bekleniyor' : 'Status pending');
-}
-
-async function loadOrders(user) {
-  const section = $('#ordersSection');
-  const list = $('#ordersList');
-  const intro = $('#ordersIntro');
-  const tr = currentLang === 'tr';
-  section.style.display = 'block';
-  intro.textContent = tr ? 'Siparişleriniz burada görüntülenecek.' : 'Your custom painting orders will appear here.';
-  list.textContent = tr ? 'Siparişler yükleniyor...' : 'Loading orders...';
-
-const { data, error } = await authClient.from('orders')
-.select('id, status, style, canvas_size, surface, subjects, notes, photo_paths, created_at')    .eq('user_id', user.id)
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    list.textContent = (tr ? 'Siparişler yüklenemedi: ' : 'Could not load orders: ') + error.message;
-    return;
-  }
-  list.replaceChildren();
-  if (!data || data.length === 0) {
-    intro.textContent = tr ? 'Henüz hesabınıza bağlı bir sipariş bulunmuyor.' : 'You do not have any orders yet.';
-    return;
-  }
-  intro.textContent = tr ? `${data.length} sipariş bulundu.` : `${data.length} order(s) found.`;
-  data.forEach(order => {
-    const card = document.createElement('article');
-    card.className = 'order-entry';
-    const head = document.createElement('div');
-    head.className = 'order-entry-head';
-    const title = document.createElement('strong');
-    title.textContent = (tr ? 'Sipariş ' : 'Order ') + String(order.id).slice(0, 8).toUpperCase();
-    const status = document.createElement('span');
-    status.className = 'order-status';
-    status.textContent = orderStatusLabel(order.status);
-    head.append(title, status);
-    const meta = document.createElement('div');
-    meta.className = 'order-meta';
-    const date = order.created_at ? new Date(order.created_at).toLocaleDateString(tr ? 'tr-TR' : 'en-US') : '';
-    const details = [];
-    if (date) details.push((tr ? 'Tarih: ' : 'Date: ') + date);
-    if (order.style) details.push((tr ? 'Tarz: ' : 'Style: ') + order.style);
-    if (order.canvas_size) details.push((tr ? 'Ölçü: ' : 'Size: ') + order.canvas_size);
-    if (order.surface) details.push((tr ? 'Yüzey: ' : 'Surface: ') + order.surface);
-    if (order.subjects) details.push((tr ? 'Konu: ' : 'Subjects: ') + order.subjects);
-    if (order.notes) details.push((tr ? 'Not: ' : 'Notes: ') + order.notes);
-
-    meta.textContent = details.join(' · ') || (tr ? 'Ek detay yok.' : 'No additional details.');
-    card.append(head, meta);
-    list.append(card);
-  });
-}
-
-profileForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const { data: userData, error: userError } = await authClient.auth.getUser();
-  if (userError || !userData.user) {
-    profileMessage.textContent = currentLang === 'tr' ? 'Oturum bulunamadı. Yeniden giriş yap.' : 'Session not found. Please sign in again.';
-    return;
-  }
-  const save = $('#profileSave');
-  save.disabled = true;
-  profileMessage.textContent = currentLang === 'tr' ? 'Kaydediliyor...' : 'Saving...';
-  const { error } = await authClient.from('customer_profiles').upsert({
-    id: userData.user.id,
-    full_name: $('#profileName').value.trim(),
-    phone: $('#profilePhone').value.trim(),
-    country: $('#profileCountry').value.trim(),
-    shipping_address: $('#profileAddress').value.trim(),
-    updated_at: new Date().toISOString()
-  });
-  profileMessage.textContent = error ? error.message : (currentLang === 'tr' ? 'Profilin kaydedildi.' : 'Your profile has been saved.');
-  save.disabled = false;
-});
 
 function authText() {
   const tr = currentLang === 'tr';
-  const title = $('#authTitle');
-  const description = $('#authDescription');
-  const submit = $('#authSubmit');
-  const forgot = $('#forgotPassword');
-
-  if (authMode === 'reset-request') {
-    title.textContent = tr ? 'Şifremi Unuttum' : 'Reset Password';
-    description.textContent = tr ? 'Şifre sıfırlama bağlantısını almak için e-posta adresini yaz.' : 'Enter your email address to receive a password reset link.';
-    authEmail.style.display = 'block';
-    authEmail.required = true;
-    authPassword.style.display = 'none';
-    authPassword.required = false;
-    submit.textContent = tr ? 'Bağlantı Gönder' : 'Send Reset Link';
-    forgot.style.display = 'none';
-    authSwitch.style.display = 'inline-block';
-    authSwitch.textContent = tr ? 'Giriş ekranına dön' : 'Back to Sign In';
-    return;
-  }
-
-  if (authMode === 'reset-update') {
-    title.textContent = tr ? 'Yeni Şifre Belirle' : 'Set a New Password';
-    description.textContent = tr ? 'Hesabın için yeni bir şifre belirle.' : 'Choose a new password for your account.';
-    authEmail.style.display = 'none';
-    authEmail.required = false;
-    authPassword.style.display = 'block';
-    authPassword.required = true;
-    authPassword.value = '';
-    authPassword.placeholder = tr ? 'Yeni şifre (en az 6 karakter)' : 'New password (at least 6 characters)';
-    authPassword.autocomplete = 'new-password';
-    submit.textContent = tr ? 'Şifreyi Güncelle' : 'Update Password';
-    forgot.style.display = 'none';
-    authSwitch.style.display = 'none';
-    return;
-  }
-
-  title.textContent = authMode === 'login' ? (tr ? 'Giriş Yap' : 'Sign In') : (tr ? 'Hesap Oluştur' : 'Create Account');
-  description.textContent = tr ? 'GallopArtStudio hesabınıza hoş geldiniz.' : 'Welcome to GallopArtStudio.';
-  authEmail.style.display = 'block';
-  authEmail.required = true;
-  authPassword.style.display = 'block';
-  authPassword.required = true;
-  authPassword.placeholder = tr ? 'Şifre' : 'Password';
-  authPassword.autocomplete = authMode === 'login' ? 'current-password' : 'new-password';
-  submit.textContent = authMode === 'login' ? (tr ? 'Giriş Yap' : 'Sign In') : (tr ? 'Kayıt Ol' : 'Create Account');
+  const titles = {
+    login: tr ? 'Giriş Yap' : 'Sign In',
+    signup: tr ? 'Hesap Oluştur' : 'Create Account',
+    forgot: tr ? 'Şifremi Unuttum' : 'Reset Password',
+    recovery: tr ? 'Yeni Şifre Belirle' : 'Choose a New Password'
+  };
+  $('#authTitle').textContent = titles[authMode];
+  $('#authDescription').textContent = authMode === 'recovery'
+    ? (tr ? 'Hesabınız için yeni bir şifre belirleyin.' : 'Choose a new password for your account.')
+    : authMode === 'forgot'
+      ? (tr ? 'Şifre yenileme bağlantısını e-posta adresinize göndereceğiz.' : 'We will email you a password reset link.')
+      : (tr ? 'GallopArtStudio hesabınıza hoş geldiniz.' : 'Welcome to GallopArtStudio.');
+  authEmail.placeholder = tr ? 'E-posta adresi' : 'Email address';
+  authPassword.placeholder = authMode === 'recovery' ? (tr ? 'Yeni şifre' : 'New password') : (tr ? 'Şifre' : 'Password');
+  authPassword.autocomplete = authMode === 'recovery' ? 'new-password' : 'current-password';
+  authPasswordConfirm.placeholder = tr ? 'Yeni şifreyi tekrar girin' : 'Confirm new password';
+  authPasswordConfirm.style.display = authMode === 'recovery' ? 'block' : 'none';
+  authPasswordConfirm.required = authMode === 'recovery';
+  authEmail.style.display = authMode === 'recovery' ? 'none' : 'block';
+  authEmail.required = authMode !== 'recovery';
+  authPassword.style.display = authMode === 'forgot' ? 'none' : 'block';
+  authPassword.required = authMode !== 'forgot';
+  $('#authSubmit').textContent = ({
+    login: tr ? 'Giriş Yap' : 'Sign In',
+    signup: tr ? 'Kayıt Ol' : 'Create Account',
+    forgot: tr ? 'Sıfırlama bağlantısı gönder' : 'Send reset link',
+    recovery: tr ? 'Şifreyi Güncelle' : 'Update Password'
+  })[authMode];
+  authSwitch.style.display = (authMode === 'login' || authMode === 'signup') ? 'inline-block' : 'none';
   authSwitch.textContent = authMode === 'login' ? (tr ? 'Hesap oluştur' : 'Create an account') : (tr ? 'Zaten hesabım var' : 'I already have an account');
-  authSwitch.style.display = 'inline-block';
-  forgot.style.display = authMode === 'login' ? 'block' : 'none';
+  authForgot.style.display = (authMode === 'login' || authMode === 'forgot') ? 'inline-block' : 'none';
+  authForgot.textContent = authMode === 'forgot' ? (tr ? 'Giriş ekranına dön' : 'Back to sign in') : (tr ? 'Şifremi unuttum' : 'Forgot password?');
   authLogout.textContent = tr ? 'Çıkış Yap' : 'Sign Out';
-  profileText();
 }
 
 async function refreshAuth() {
   const { data, error } = await authClient.auth.getUser();
   const user = error ? null : data.user;
-    let isAdmin = false;
-
-  if (user) {
-    const { data: adminRecord } = await authClient
-      .from('admin_users')
-      .select('user_id')
-      .eq('user_id', user.id)
-      .maybeSingle();
-
-    isAdmin = !!adminRecord;
-  }
-
-  adminButton.style.display = isAdmin ? 'inline-block' : 'none';
   accountButton.textContent = user ? (currentLang === 'tr' ? 'Hesabım' : 'My Account') : (currentLang === 'tr' ? 'Giriş Yap' : 'Sign In');
   authLogout.style.display = user ? 'inline-block' : 'none';
-  if (user && authMode !== 'reset-update') {
+  if (user && authMode !== 'recovery') {
     $('#authTitle').textContent = currentLang === 'tr' ? 'Hesabım' : 'My Account';
     $('#authDescription').textContent = user.email || '';
     authForm.style.display = 'none';
-    profileForm.style.display = 'block';
     authSwitch.style.display = 'none';
-    $('#forgotPassword').style.display = 'none';
-    await loadProfile(user);
-    await loadOrders(user);
+    authForgot.style.display = 'none';
   } else {
-    $('#ordersSection').style.display = 'none';
-    $('#ordersList').replaceChildren();
-    profileForm.style.display = 'none';
     authForm.style.display = 'block';
-    authSwitch.style.display = 'inline-block';
     authText();
   }
 }
 
 accountButton.addEventListener('click', async () => {
-  authModal.style.display = 'flex';
-  authMode = 'login';
-  authMessage.textContent = '';
-  authText();
-  await refreshAuth();
+  authMode = 'login'; authMessage.textContent = ''; authPassword.value = '';
+  authModal.style.display = 'flex'; authText(); await refreshAuth();
 });
 $('#closeAuth').addEventListener('click', () => { authModal.style.display = 'none'; });
 authModal.addEventListener('click', e => { if (e.target === authModal) authModal.style.display = 'none'; });
-$('#forgotPassword').addEventListener('click', () => {
-  authMode = 'reset-request';
-  authMessage.textContent = '';
-  authPassword.value = '';
-  authText();
-});
 authSwitch.addEventListener('click', () => {
-  if (authMode === 'reset-request') authMode = 'login';
-  else authMode = authMode === 'login' ? 'signup' : 'login';
-  authMessage.textContent = '';
-  authPassword.value = '';
-  authText();
+  authMode = authMode === 'login' ? 'signup' : 'login';
+  authMessage.textContent = ''; authPassword.value = ''; authPasswordConfirm.value = ''; authText();
 });
+authForgot.addEventListener('click', () => {
+  authMode = authMode === 'forgot' ? 'login' : 'forgot';
+  authMessage.textContent = ''; authPassword.value = ''; authText();
+});
+
 authForm.addEventListener('submit', async e => {
   e.preventDefault();
   const email = authEmail.value.trim();
@@ -517,40 +202,38 @@ authForm.addEventListener('submit', async e => {
   const submit = $('#authSubmit');
   submit.disabled = true;
   authMessage.textContent = tr ? 'İşlem yapılıyor...' : 'Please wait...';
-  let result;
   try {
-    if (authMode === 'reset-request') {
+    let result;
+    if (authMode === 'forgot') {
       result = await authClient.auth.resetPasswordForEmail(email, {
         redirectTo: window.location.origin + window.location.pathname
       });
-      if (result.error) authMessage.textContent = result.error.message;
-      else authMessage.textContent = tr ? 'Şifre yenileme bağlantısı e-posta adresine gönderildiyse gelen kutunu kontrol et.' : 'If an account exists for this email, a password reset link has been sent. Check your inbox.';
-    } else if (authMode === 'reset-update') {
+      if (result.error) throw result.error;
+      authMessage.textContent = tr ? 'Şifre yenileme bağlantısı e-posta adresinize gönderildi. Gelen kutunuzu ve spam klasörünü kontrol edin.' : 'A password reset link has been sent. Check your inbox and spam folder.';
+    } else if (authMode === 'recovery') {
+      if (password.length < 6) throw new Error(tr ? 'Şifre en az 6 karakter olmalı.' : 'Password must be at least 6 characters.');
+      if (password !== authPasswordConfirm.value) throw new Error(tr ? 'Şifreler eşleşmiyor.' : 'Passwords do not match.');
       result = await authClient.auth.updateUser({ password });
-      if (result.error) authMessage.textContent = result.error.message;
-      else {
-        authMessage.textContent = tr ? 'Şifren güncellendi. Artık yeni şifrenle giriş yapabilirsin.' : 'Your password has been updated. You can now sign in with your new password.';
-        authMode = 'login';
-        authPassword.value = '';
-        authText();
-      }
+      if (result.error) throw result.error;
+      authMode = 'login'; authPassword.value = ''; authPasswordConfirm.value = '';
+      authMessage.textContent = tr ? 'Şifreniz başarıyla güncellendi. Artık yeni şifrenizle giriş yapabilirsiniz.' : 'Your password has been updated. You can now sign in with your new password.';
+      await authClient.auth.signOut();
+      authForm.style.display = 'block'; authText();
     } else if (authMode === 'login') {
       result = await authClient.auth.signInWithPassword({ email, password });
-      if (result.error) authMessage.textContent = result.error.message;
-      else {
-        authMessage.textContent = tr ? 'Giriş başarılı!' : 'Successfully signed in!';
-        await refreshAuth();
-      }
+      if (result.error) throw result.error;
+      authMessage.textContent = tr ? 'Giriş başarılı!' : 'Successfully signed in!';
+      await refreshAuth();
     } else {
       result = await authClient.auth.signUp({
         email, password,
         options: { emailRedirectTo: window.location.origin + window.location.pathname }
       });
-      if (result.error) authMessage.textContent = result.error.message;
-      else if (!result.data.session) {
+      if (result.error) throw result.error;
+      if (!result.data.session) {
         authMessage.textContent = tr ? 'Kayıt başarılı. E-postanı kontrol ederek hesabını doğrula.' : 'Account created. Check your email to confirm your account.';
       } else {
-        authMessage.textContent = tr ? 'Kayıt başarılı!' : 'Successfully signed up!';
+        authMessage.textContent = tr ? 'Kayıt başarılı!' : 'Account created!';
         await refreshAuth();
       }
     }
@@ -560,122 +243,33 @@ authForm.addEventListener('submit', async e => {
     submit.disabled = false;
   }
 });
+
 authLogout.addEventListener('click', async () => {
   const { error } = await authClient.auth.signOut();
   if (error) { authMessage.textContent = error.message; return; }
-  authMode = 'login';
-  authMessage.textContent = currentLang === 'tr' ? 'Çıkış yapıldı.' : 'Signed out.';
-  profileForm.style.display = 'none';
+  authMode = 'login'; authMessage.textContent = currentLang === 'tr' ? 'Çıkış yapıldı.' : 'Signed out.';
   await refreshAuth();
 });
 
-const previousTranslate = translate;
-translate = function(lang) {
-  previousTranslate(lang);
-  authText();
-  const tr = lang === 'tr';
-  $('#ordersTitle').textContent = tr ? 'Siparişlerim' : 'My Orders';
-  $('#ordersIntro').textContent = tr ? 'Siparişleriniz burada görüntülenecek.' : 'Your custom painting orders will appear here.';
-  refreshAuth();
-};
-authClient.auth.onAuthStateChange((event) => {
+// Supabase emits PASSWORD_RECOVERY after processing the recovery link in the URL hash.
+authClient.auth.onAuthStateChange(async (event) => {
   if (event === 'PASSWORD_RECOVERY') {
-    authMode = 'reset-update';
-    authModal.style.display = 'flex';
+    authMode = 'recovery';
     authMessage.textContent = '';
+    authModal.style.display = 'flex';
     authForm.style.display = 'block';
     authText();
-  } else {
-    refreshAuth();
+  } else if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+    await refreshAuth();
   }
 });
+
+// Also open the recovery form immediately when the URL contains type=recovery.
+if (new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery') {
+  authMode = 'recovery';
+  authModal.style.display = 'flex';
+  authText();
+}
 refreshAuth();
-
-
-
-adminButton.addEventListener('click', async () => {
-  const { data: userData } = await authClient.auth.getUser();
-  const user = userData.user;
-
-  if (!user) return;
-
-  const { data: admin } = await authClient
-    .from('admin_users')
-    .select('user_id')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
-  if (!admin) {
-    alert('Admin yetkiniz bulunmuyor.');
-    return;
-  }
-
-  adminModal.style.display = 'flex';
-
-  const { data: orders, error } = await authClient
-    .from('orders')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  const list = $('#adminOrdersList');
-  list.innerHTML = '';
-
-  if (error) {
-    list.textContent = error.message;
-    return;
-  }
-
-  if (!orders || orders.length === 0) {
-    list.textContent = 'Henüz sipariş yok.';
-    return;
-  }
-
-  orders.forEach(order => {
-    const card = document.createElement('div');
-    card.style.cssText = 'padding:18px;margin:15px 0;border:1px solid #ddd;border-radius:10px';
-
-    const title = document.createElement('h3');
-    title.textContent = order.style + ' — ' + order.canvas_size;
-
-    const details = document.createElement('p');
-    details.textContent = 'Müşteri ID: ' + order.user_id +
-      ' | Yüzey: ' + order.surface +
-      ' | Konu: ' + order.subjects;
-
-    const status = document.createElement('select');
-
-    ['new','preparing','painting','shipped','delivered','cancelled'].forEach(value => {
-      const option = document.createElement('option');
-      option.value = value;
-      option.textContent = value;
-      option.selected = order.status === value;
-      status.appendChild(option);
-    });
-
-    status.addEventListener('change', async () => {
-      const { error } = await authClient
-        .from('orders')
-        .update({ status: status.value })
-        .eq('id', order.id);
-
-      if (error) alert(error.message);
-      else alert('Sipariş durumu güncellendi.');
-    });
-
-    card.append(title, details, status);
-
-    if (order.notes) {
-      const note = document.createElement('p');
-      note.textContent = 'Not: ' + order.notes;
-      card.appendChild(note);
-    }
-
-    list.appendChild(card);
-  });
-});
-
-adminClose.addEventListener('click', () => {
-  adminModal.style.display = 'none';
-});
 </script>
 </body></html>

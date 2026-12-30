@@ -111,8 +111,93 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block
 document.querySelectorAll('.add').forEach(b=>b.addEventListener('click',()=>{cart.push(b.dataset.item);$('#count').textContent=cart.length;toast(currentLang==='en'?'Added to demo cart. Checkout is not connected yet.':'Demo sepete eklendi. Ödeme henüz bağlı değil.')}));
 $('#bag').addEventListener('click',()=>toast(currentLang==='en'?`Cart preview: ${cart.length} item(s). Checkout is not connected.`:`Sepet önizlemesi: ${cart.length} ürün. Ödeme bağlı değil.`));
 function price(){ $('#estimate').textContent='Quote'; }['size','surface','people'].forEach(id=>$('#'+id).addEventListener('change',price));
-$('#orderForm').addEventListener('submit',e=>{e.preventDefault();$('#formMsg').textContent='Request preview only: no photo or order has been sent. Live photo upload, final price confirmation and payment require the website backend and payment account.';});
+$('#orderForm').addEventListener('submit', async e => {
+    e.preventDefault();
 
+    const formMsg = $('#formMsg');
+    const submitButton = $('#orderForm').querySelector('[type="submit"]');
+
+    const { data: { user }, error: authError } =
+        await authClient.auth.getUser();
+
+    if (authError || !user) {
+        formMsg.textContent = 'Please sign in to submit your order.';
+        return;
+    }
+
+    const files = Array.from($('#photo').files);
+
+    if (files.length === 0) {
+        formMsg.textContent = 'Please upload at least one reference photo.';
+        return;
+    }
+
+    if (files.some(file => !file.type.startsWith('image/'))) {
+        formMsg.textContent = 'Please select image files only.';
+        return;
+    }
+
+    submitButton.disabled = true;
+    formMsg.textContent = 'Uploading your photos and saving your order...';
+
+    const uploadedPaths = [];
+
+    try {
+        for (const file of files) {
+            const extension = file.name.split('.').pop().toLowerCase();
+            const path = `${user.id}/${crypto.randomUUID()}.${extension}`;
+
+            const { error } = await authClient.storage
+                .from('order-photos')
+                .upload(path, file, {
+                    contentType: file.type,
+                    upsert: false
+                });
+
+            if (error) throw error;
+
+            uploadedPaths.push(path);
+        }
+
+        const selectedText = id =>
+            $('#' + id).selectedOptions[0]?.textContent.trim() || '';
+
+        const { error: orderError } = await authClient
+            .from('orders')
+            .insert({
+                user_id: user.id,
+                customer_email: user.email,
+                painting_style: selectedText('style'),
+                canvas_size: selectedText('size'),
+                surface: selectedText('surface'),
+                people: selectedText('people'),
+                notes: $('#notes').value,
+                photo_paths: uploadedPaths
+            });
+
+        if (orderError) throw orderError;
+
+        formMsg.textContent =
+            'Your order request has been submitted successfully! We will review your photos and contact you with a quote.';
+
+        $('#orderForm').reset();
+
+    } catch (error) {
+        console.error('Order submission error:', error);
+
+        if (uploadedPaths.length > 0) {
+            await authClient.storage
+                .from('order-photos')
+                .remove(uploadedPaths);
+        }
+
+        formMsg.textContent =
+            'Could not submit your order: ' + error.message;
+
+    } finally {
+        submitButton.disabled = false;
+    }
+});
 // Supabase customer authentication + password recovery
 const SUPABASE_URL = 'https://ixeswwgdcarqrzbqvsjp.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zxjqD7NdRFual1MXfJrJRA_EWby7lxG';

@@ -324,21 +324,32 @@ async function refreshAuth() {
   authLogout.style.display = user ? 'inline-block' : 'none';
 
   const adminButton = $('#adminOpen');
-
   adminButton.style.display =
     user && user.email === 'yellredd511@gmail.com'
       ? 'block'
       : 'none';
 
+  const customerAccount = $('#customerAccount');
+
   if (user && authMode !== 'recovery') {
     $('#authTitle').textContent =
       currentLang === 'tr' ? 'Hesabım' : 'My Account';
+
     $('#authDescription').textContent = user.email || '';
+
     authForm.style.display = 'none';
     authSwitch.style.display = 'none';
     authForgot.style.display = 'none';
+    customerAccount.style.display = 'block';
+
+    await loadCustomerProfile(user);
+    await loadCustomerOrders(user);
+
   } else {
+    customerAccount.style.display = 'none';
     authForm.style.display = 'block';
+    authSwitch.style.display = 'inline-block';
+    authForgot.style.display = 'inline-block';
     authText();
   }
 }

@@ -138,13 +138,16 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block
 document.querySelectorAll('.add').forEach(b=>b.addEventListener('click',()=>{cart.push(b.dataset.item);$('#count').textContent=cart.length;toast(currentLang==='en'?'Added to demo cart. Checkout is not connected yet.':'Demo sepete eklendi. Ödeme henüz bağlı değil.')}));
 $('#bag').addEventListener('click',()=>toast(currentLang==='en'?`Cart preview: ${cart.length} item(s). Checkout is not connected.`:`Sepet önizlemesi: ${cart.length} ürün. Ödeme bağlı değil.`));
 function price(){ $('#estimate').textContent='Quote'; }['size','surface','people'].forEach(id=>$('#'+id).addEventListener('change',price));
+
 $('#orderForm').addEventListener('submit', async e => {
   e.preventDefault();
 
   const msg = $('#formMsg');
+  const photoPaths = [];
+
   msg.textContent = currentLang === 'en'
-    ? 'Uploading photos...'
-    : 'Fotoğraflar yükleniyor...';
+    ? 'Saving your order...'
+    : 'Siparişiniz kaydediliyor...';
 
   try {
     const { data: { user }, error: userError } =
@@ -152,17 +155,24 @@ $('#orderForm').addEventListener('submit', async e => {
 
     if (userError || !user) {
       msg.textContent = currentLang === 'en'
-        ? 'Please sign in before uploading photos.'
-        : 'Fotoğraf yüklemek için önce giriş yapmalısınız.';
+        ? 'Please sign in before placing an order.'
+        : 'Sipariş vermek için önce giriş yapmalısınız.';
       return;
     }
 
-    const files = $('#photo').files;
+    const files = Array.from($('#photo').files);
 
     if (!files.length) {
       msg.textContent = currentLang === 'en'
         ? 'Please select at least one photo.'
         : 'Lütfen en az bir fotoğraf seçin.';
+      return;
+    }
+
+    if ($('#size').selectedIndex === 0) {
+      msg.textContent = currentLang === 'en'
+        ? 'Please select a canvas size.'
+        : 'Lütfen bir tuval boyutu seçin.';
       return;
     }
 
@@ -174,9 +184,12 @@ $('#orderForm').addEventListener('submit', async e => {
       if (file.size > 20 * 1024 * 1024) {
         throw new Error('Each photo must be smaller than 20 MB.');
       }
+    }
 
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const filePath = `${user.id}/${Date.now()}-${safeName}`;
+      const filePath = `${user.id}/${Date.now()}-${i}-${safeName}`;
 
       const { error } = await authClient.storage
         .from('order-photos')
@@ -187,19 +200,49 @@ $('#orderForm').addEventListener('submit', async e => {
         });
 
       if (error) throw error;
+
+      photoPaths.push(filePath);
     }
 
+    const orderData = {
+      user_id: user.id,
+      style: $('#style').selectedOptions[0].textContent.trim(),
+      canvas_size: $('#size').selectedOptions[0].textContent.trim(),
+      surface: $('#surface').selectedOptions[0].textContent.trim(),
+      subjects: $('#people').selectedOptions[0].textContent.trim(),
+      notes: $('#notes').value.trim(),
+      photo_paths: photoPaths
+    };
+
+    const { error: orderError } = await authClient
+      .from('orders')
+      .insert(orderData);
+
+    if (orderError) throw orderError;
+
     msg.textContent = currentLang === 'en'
-      ? 'Your photos have been uploaded successfully!'
-      : 'Fotoğraflarınız başarıyla yüklendi!';
+      ? 'Your order request has been saved successfully!'
+      : 'Sipariş talebiniz başarıyla kaydedildi!';
+
+    $('#orderForm').reset();
 
   } catch (error) {
     console.error(error);
+
+    if (photoPaths.length) {
+      const { error: cleanupError } = await authClient.storage
+        .from('order-photos')
+        .remove(photoPaths);
+
+      if (cleanupError) console.error(cleanupError);
+    }
+
     msg.textContent = currentLang === 'en'
-      ? 'Upload failed: ' + error.message
-      : 'Yükleme başarısız: ' + error.message;
+      ? 'Order could not be saved: ' + error.message
+      : 'Sipariş kaydedilemedi: ' + error.message;
   }
 });
+
 // Supabase customer authentication
 const SUPABASE_URL = 'https://ixeswwgdcarqrzbqvsjp.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zxjqD7NdRFual1MXfJrJRA_EWby7lxG';

@@ -584,8 +584,7 @@ authClient.auth.onAuthStateChange((event) => {
 });
 refreshAuth();
 
-const adminModal = $('#adminModal');
-const adminClose = $('#adminClose');
+
 
 adminButton.addEventListener('click', async () => {
   const { data: userData } = await authClient.auth.getUser();

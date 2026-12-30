@@ -138,8 +138,68 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block
 document.querySelectorAll('.add').forEach(b=>b.addEventListener('click',()=>{cart.push(b.dataset.item);$('#count').textContent=cart.length;toast(currentLang==='en'?'Added to demo cart. Checkout is not connected yet.':'Demo sepete eklendi. Ödeme henüz bağlı değil.')}));
 $('#bag').addEventListener('click',()=>toast(currentLang==='en'?`Cart preview: ${cart.length} item(s). Checkout is not connected.`:`Sepet önizlemesi: ${cart.length} ürün. Ödeme bağlı değil.`));
 function price(){ $('#estimate').textContent='Quote'; }['size','surface','people'].forEach(id=>$('#'+id).addEventListener('change',price));
-$('#orderForm').addEventListener('submit',e=>{e.preventDefault();$('#formMsg').textContent='Request preview only: no photo or order has been sent. Live photo upload, final price confirmation and payment require the website backend and payment account.';});
+$('#orderForm').addEventListener('submit', async e => {
+  e.preventDefault();
 
+  const msg = $('#formMsg');
+  msg.textContent = currentLang === 'en'
+    ? 'Uploading photos...'
+    : 'Fotoğraflar yükleniyor...';
+
+  try {
+    const { data: { user }, error: userError } =
+      await authClient.auth.getUser();
+
+    if (userError || !user) {
+      msg.textContent = currentLang === 'en'
+        ? 'Please sign in before uploading photos.'
+        : 'Fotoğraf yüklemek için önce giriş yapmalısınız.';
+      return;
+    }
+
+    const files = $('#photo').files;
+
+    if (!files.length) {
+      msg.textContent = currentLang === 'en'
+        ? 'Please select at least one photo.'
+        : 'Lütfen en az bir fotoğraf seçin.';
+      return;
+    }
+
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) {
+        throw new Error('Only image files are allowed.');
+      }
+
+      if (file.size > 20 * 1024 * 1024) {
+        throw new Error('Each photo must be smaller than 20 MB.');
+      }
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `${user.id}/${Date.now()}-${safeName}`;
+
+      const { error } = await authClient.storage
+        .from('order-photos')
+        .upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: false,
+          contentType: file.type
+        });
+
+      if (error) throw error;
+    }
+
+    msg.textContent = currentLang === 'en'
+      ? 'Your photos have been uploaded successfully!'
+      : 'Fotoğraflarınız başarıyla yüklendi!';
+
+  } catch (error) {
+    console.error(error);
+    msg.textContent = currentLang === 'en'
+      ? 'Upload failed: ' + error.message
+      : 'Yükleme başarısız: ' + error.message;
+  }
+});
 // Supabase customer authentication
 const SUPABASE_URL = 'https://ixeswwgdcarqrzbqvsjp.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zxjqD7NdRFual1MXfJrJRA_EWby7lxG';

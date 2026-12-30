@@ -273,10 +273,13 @@ async function refreshAuth() {
       .eq('user_id', user.id)
       .maybeSingle();
 
-    if (!adminError && admin) {
-      adminButton.style.display = 'block';
-    }
-  }
+    console.log('Giriş yapan kullanıcı:', user.id);
+console.log('Admin sorgusu sonucu:', admin);
+console.log('Admin sorgusu hatası:', adminError);
+
+if (admin) {
+  adminButton.style.display = 'block';
+}
 
   if (user && authMode !== 'recovery') {
     $('#authTitle').textContent =

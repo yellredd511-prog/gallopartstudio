@@ -356,16 +356,41 @@ authLogout.addEventListener('click', async () => {
   await refreshAuth();
 });
 
-// Supabase emits PASSWORD_RECOVERY after processing the recovery link in the URL hash.
-authClient.auth.onAuthStateChange(async (event) => {
+// Supabase authentication state listener
+authClient.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY') {
     authMode = 'recovery';
     authMessage.textContent = '';
     authModal.style.display = 'flex';
     authForm.style.display = 'block';
     authText();
-  } else if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
-    await refreshAuth();
+  } else if (
+    event === 'SIGNED_IN' ||
+    event === 'SIGNED_OUT' ||
+    event === 'USER_UPDATED'
+  ) {
+    const user = session?.user || null;
+
+    accountButton.textContent = user
+      ? (currentLang === 'tr' ? 'Hesabım' : 'My Account')
+      : (currentLang === 'tr' ? 'Giriş Yap' : 'Sign In');
+
+    authLogout.style.display = user ? 'inline-block' : 'none';
+
+    $('#adminOpen').style.display =
+      user && user.email === 'yellredd511@gmail.com' ? 'block' : 'none';
+
+    if (user) {
+      authForm.style.display = 'none';
+      authSwitch.style.display = 'none';
+      authForgot.style.display = 'none';
+      $('#authTitle').textContent =
+        currentLang === 'tr' ? 'Hesabım' : 'My Account';
+      $('#authDescription').textContent = user.email;
+    } else {
+      authForm.style.display = 'block';
+      authText();
+    }
   }
 });
 

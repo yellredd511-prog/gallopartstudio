@@ -267,7 +267,7 @@ const authPassword = $('#authPassword');
 const authSwitch = $('#authSwitch');
 const authLogout = $('#authLogout');
 const accountButton = $('#accountButton');
-  const adminButton = $('#adminButton');
+const adminButton = $('#adminButton');
 const adminModal = $('#adminModal');
 const adminClose = $('#adminClose');
 const profileForm = $('#profileForm');
@@ -326,9 +326,8 @@ async function loadOrders(user) {
   intro.textContent = tr ? 'Siparişleriniz burada görüntülenecek.' : 'Your custom painting orders will appear here.';
   list.textContent = tr ? 'Siparişler yükleniyor...' : 'Loading orders...';
 
-  const { data, error } = await authClient.from('customer_orders')
-    .select('id, status, painting_style, canvas_size, surface, subjects, notes, quoted_price, currency, created_at')
-    .eq('user_id', user.id)
+const { data, error } = await authClient.from('orders')
+.select('id, status, style, canvas_size, surface, subjects, notes, photo_paths, created_at')    .eq('user_id', user.id)
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -357,14 +356,12 @@ async function loadOrders(user) {
     const date = order.created_at ? new Date(order.created_at).toLocaleDateString(tr ? 'tr-TR' : 'en-US') : '';
     const details = [];
     if (date) details.push((tr ? 'Tarih: ' : 'Date: ') + date);
-    if (order.painting_style) details.push((tr ? 'Tarz: ' : 'Style: ') + order.painting_style);
+    if (order.style) details.push((tr ? 'Tarz: ' : 'Style: ') + order.style);
     if (order.canvas_size) details.push((tr ? 'Ölçü: ' : 'Size: ') + order.canvas_size);
     if (order.surface) details.push((tr ? 'Yüzey: ' : 'Surface: ') + order.surface);
     if (order.subjects) details.push((tr ? 'Konu: ' : 'Subjects: ') + order.subjects);
     if (order.notes) details.push((tr ? 'Not: ' : 'Notes: ') + order.notes);
-    if (order.quoted_price !== null && order.quoted_price !== undefined) {
-      details.push((tr ? 'Teklif: ' : 'Quote: ') + order.quoted_price + ' ' + (order.currency || 'USD'));
-    }
+
     meta.textContent = details.join(' · ') || (tr ? 'Ek detay yok.' : 'No additional details.');
     card.append(head, meta);
     list.append(card);

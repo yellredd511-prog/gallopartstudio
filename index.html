@@ -256,10 +256,31 @@ function authText() {
 async function refreshAuth() {
   const { data, error } = await authClient.auth.getUser();
   const user = error ? null : data.user;
-  accountButton.textContent = user ? (currentLang === 'tr' ? 'Hesabım' : 'My Account') : (currentLang === 'tr' ? 'Giriş Yap' : 'Sign In');
+
+  accountButton.textContent = user
+    ? (currentLang === 'tr' ? 'Hesabım' : 'My Account')
+    : (currentLang === 'tr' ? 'Giriş Yap' : 'Sign In');
+
   authLogout.style.display = user ? 'inline-block' : 'none';
+
+  const adminButton = $('#adminOpen');
+  adminButton.style.display = 'none';
+
+  if (user) {
+    const { data: admin, error: adminError } = await authClient
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (!adminError && admin) {
+      adminButton.style.display = 'block';
+    }
+  }
+
   if (user && authMode !== 'recovery') {
-    $('#authTitle').textContent = currentLang === 'tr' ? 'Hesabım' : 'My Account';
+    $('#authTitle').textContent =
+      currentLang === 'tr' ? 'Hesabım' : 'My Account';
     $('#authDescription').textContent = user.email || '';
     authForm.style.display = 'none';
     authSwitch.style.display = 'none';
@@ -269,7 +290,6 @@ async function refreshAuth() {
     authText();
   }
 }
-
 accountButton.addEventListener('click', async () => {
   authMode = 'login'; authMessage.textContent = ''; authPassword.value = '';
   authModal.style.display = 'flex'; authText(); await refreshAuth();

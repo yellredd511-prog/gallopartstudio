@@ -101,7 +101,7 @@ ADMIN PANEL
 </button>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
 <script>
 let currentLang='en',cart=[];
 const $=s=>document.querySelector(s);
@@ -204,6 +204,7 @@ photo_paths: uploadedPaths
 const SUPABASE_URL = 'https://ixeswwgdcarqrzbqvsjp.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zxjqD7NdRFual1MXfJrJRA_EWby7lxG';
 const authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+authInitialized = true;
 let authMode = 'login';
 const authModal = $('#authModal');
 const authForm = $('#authForm');
@@ -215,6 +216,29 @@ const authSwitch = $('#authSwitch');
 const authForgot = $('#authForgot');
 const authLogout = $('#authLogout');
 const accountButton = $('#accountButton');
+let authInitialized = false;
+
+// Open the account window immediately, independently of Supabase loading.
+accountButton.addEventListener('click', async () => {
+  authMode = 'login';
+  authMessage.textContent = '';
+  authPassword.value = '';
+  authModal.style.display = 'flex';
+  authText();
+
+  if (!authInitialized) {
+    authMessage.textContent = currentLang === 'tr'
+      ? 'Giriş sistemi yüklenemedi. Sayfayı yenileyip tekrar deneyin.'
+      : 'The sign-in service could not load. Please refresh the page and try again.';
+    return;
+  }
+
+  try {
+    await refreshAuth();
+  } catch (error) {
+    authMessage.textContent = error.message || 'Could not connect to the sign-in service.';
+  }
+});
 
 function authText() {
   const tr = currentLang === 'tr';
@@ -284,10 +308,6 @@ async function refreshAuth() {
   }
 }
 
-accountButton.addEventListener('click', async () => {
-  authMode = 'login'; authMessage.textContent = ''; authPassword.value = '';
-  authModal.style.display = 'flex'; authText(); await refreshAuth();
-});
 $('#closeAuth').addEventListener('click', () => { authModal.style.display = 'none'; });
 authModal.addEventListener('click', e => { if (e.target === authModal) authModal.style.display = 'none'; });
 authSwitch.addEventListener('click', () => {
@@ -400,7 +420,9 @@ if (new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery
   authModal.style.display = 'flex';
   authText();
 }
-refreshAuth();
+refreshAuth().catch(error => {
+  console.error('Authentication initialization error:', error);
+});
   // ================= ADMIN PANEL =================
 
 $('#adminOpen').addEventListener('click', async () => {
@@ -655,3 +677,6 @@ async function loadAdminOrders() {
     container.appendChild(card);
   }
 }
+</script>
+</body>
+</html>

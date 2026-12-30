@@ -203,6 +203,7 @@ photo_paths: uploadedPaths
 // Supabase customer authentication + password recovery
 const SUPABASE_URL = 'https://ixeswwgdcarqrzbqvsjp.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_zxjqD7NdRFual1MXfJrJRA_EWby7lxG';
+let authInitialized = false;
 const authClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 authInitialized = true;
 let authMode = 'login';
@@ -216,7 +217,6 @@ const authSwitch = $('#authSwitch');
 const authForgot = $('#authForgot');
 const authLogout = $('#authLogout');
 const accountButton = $('#accountButton');
-let authInitialized = false;
 
 // Open the account window immediately, independently of Supabase loading.
 accountButton.addEventListener('click', async () => {

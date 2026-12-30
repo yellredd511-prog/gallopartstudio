@@ -312,7 +312,136 @@ function authText() {
   authLogout.textContent = tr ? 'Çıkış Yap' : 'Sign Out';
 }
 
+async function loadCustomerProfile(user) {
+  const message = $('#profileMessage');
+  message.textContent = '';
 
+  const { data, error } = await authClient
+    .from('customer_profiles')
+    .select('*')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (error) {
+    message.textContent = 'Profil yüklenemedi: ' + error.message;
+    return;
+  }
+
+  $('#profileFullname').value = data?.fullname || '';
+  $('#profilePhone').value = data?.phone || '';
+  $('#profileCountry').value = data?.country || '';
+  $('#profileShipping').value = data?.shipping || '';
+}
+
+$('#saveProfile').addEventListener('click', async () => {
+  const message = $('#profileMessage');
+  message.textContent = 'Kaydediliyor...';
+
+  const { data: userData, error: userError } =
+    await authClient.auth.getUser();
+
+  const user = userData?.user;
+
+  if (userError || !user) {
+    message.textContent = 'Lütfen tekrar giriş yapın.';
+    return;
+  }
+
+  const { error } = await authClient
+    .from('customer_profiles')
+    .upsert({
+      id: user.id,
+      fullname: $('#profileFullname').value.trim(),
+      phone: $('#profilePhone').value.trim(),
+      country: $('#profileCountry').value.trim(),
+      shipping: $('#profileShipping').value.trim(),
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'id' });
+
+  message.textContent = error
+    ? 'Kayıt hatası: ' + error.message
+    : 'Profil başarıyla kaydedildi.';
+});
+
+async function loadCustomerOrders(user) {
+  const container = $('#customerOrders');
+  container.textContent = 'Siparişler yükleniyor...';
+
+  const { data: orders, error } = await authClient
+    .from('orders')
+    .select('*')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    container.textContent = 'Siparişler yüklenemedi: ' + error.message;
+    return;
+  }
+
+  container.replaceChildren();
+
+  if (!orders || orders.length === 0) {
+    container.textContent = 'Henüz siparişiniz bulunmuyor.';
+    return;
+  }
+
+  for (const order of orders) {
+    const card = document.createElement('div');
+    card.style.cssText =
+      'border:1px solid #ddd;padding:14px;margin:12px 0;border-radius:8px;';
+
+    const heading = document.createElement('h4');
+    heading.textContent = 'Sipariş #' + String(order.id).slice(0, 8);
+    card.appendChild(heading);
+
+    const details = [
+      'Tarih: ' + new Date(order.created_at).toLocaleDateString(),
+      'Resim türü: ' + (order.painting_style || order.style || '-'),
+      'Boyut: ' + (order.canvas_size || '-'),
+      'Durum: ' + (order.status || 'Yeni')
+    ];
+
+    for (const detail of details) {
+      const p = document.createElement('p');
+      p.textContent = detail;
+      card.appendChild(p);
+    }
+
+    let paths = order.photo_paths || [];
+
+    if (typeof paths === 'string') {
+      try {
+        paths = JSON.parse(paths);
+      } catch {
+        paths = [paths];
+      }
+    }
+
+    if (!Array.isArray(paths)) paths = [];
+
+    for (const path of paths) {
+      if (typeof path !== 'string' || !path) continue;
+
+      const { data: photo, error: photoError } =
+        await authClient.storage
+          .from('order-photos')
+          .createSignedUrl(path, 3600);
+
+      if (!photoError && photo?.signedUrl) {
+        const link = document.createElement('a');
+        link.href = photo.signedUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Sipariş fotoğrafını görüntüle';
+        link.style.display = 'block';
+        link.style.margin = '8px 0';
+        card.appendChild(link);
+      }
+    }
+
+    container.appendChild(card);
+  }
+}
 async function refreshAuth() {
   const { data, error } = await authClient.auth.getUser();
   const user = error ? null : data.user;

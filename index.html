@@ -253,16 +253,8 @@ function authText() {
   authLogout.textContent = tr ? 'Çıkış Yap' : 'Sign Out';
 }
 
+
 async function refreshAuth() {
-  const { data, error } = await authClient.auth.getUser();
-  const user = error ? null : data.user;
-
-  accountButton.textContent = user
-    ? (currentLang === 'tr' ? 'Hesabım' : 'My Account')
-    : (currentLang === 'tr' ? 'Giriş Yap' : 'Sign In');
-
-  authLogout.style.display = user ? 'inline-block' : 'none';
-
   const { data, error } = await authClient.auth.getUser();
   const user = error ? null : data.user;
 
@@ -274,11 +266,10 @@ async function refreshAuth() {
 
   const adminButton = $('#adminOpen');
 
-  if (user && user.email === 'yellredd511@gmail.com') {
-    adminButton.style.display = 'block';
-  } else {
-    adminButton.style.display = 'none';
-  }
+  adminButton.style.display =
+    user && user.email === 'yellredd511@gmail.com'
+      ? 'block'
+      : 'none';
 
   if (user && authMode !== 'recovery') {
     $('#authTitle').textContent =
@@ -292,6 +283,7 @@ async function refreshAuth() {
     authText();
   }
 }
+
 accountButton.addEventListener('click', async () => {
   authMode = 'login'; authMessage.textContent = ''; authPassword.value = '';
   authModal.style.display = 'flex'; authText(); await refreshAuth();

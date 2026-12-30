@@ -42,8 +42,19 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
 
 /* Customer account modal */
 .auth-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:1000;align-items:center;justify-content:center;padding:20px}
-.auth-panel{position:relative;background:#fff;width:100%;max-width:430px;padding:34px;box-shadow:0 15px 50px rgba(0,0,0,.22);color:var(--ink)}
-.auth-panel h2{font:normal 30px Georgia,serif;color:var(--navy);margin:0 0 10px}
+.auth-panel{
+  position:relative;
+  background:#fff;
+  width:100%;
+  max-width:430px;
+  max-height:85vh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:34px;
+  padding-bottom:25px;
+  box-shadow:0 15px 50px rgba(0,0,0,.22);
+  color:var(--ink);
+}.auth-panel h2{font:normal 30px Georgia,serif;color:var(--navy);margin:0 0 10px}
 .auth-panel p{font-size:13px;line-height:1.6;color:var(--muted)}
 .auth-panel input{width:100%;padding:13px;border:1px solid #d7dcdf;margin:8px 0}
 .auth-panel button{cursor:pointer}

@@ -167,7 +167,8 @@ $('#orderForm').addEventListener('submit', async e => {
             .insert({
                 user_id: user.id,
                 customer_email: user.email,
-                painting_style: selectedText('style'),
+               style: selectedText('style'),
+               painting_style: selectedText('style'),
                 canvas_size: selectedText('size'),
                 surface: selectedText('surface'),
                 people: selectedText('people'),

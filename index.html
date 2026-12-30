@@ -472,6 +472,65 @@ async function loadCustomerOrders(user) {
     container.appendChild(card);
   }
 }
+  $('#changePassword').addEventListener('click', async () => {
+  const message = $('#passwordMessage');
+  const current = $('#currentPassword').value;
+  const newPass = $('#newPassword').value;
+  const confirm = $('#confirmNewPassword').value;
+
+  message.textContent = '';
+
+  if (!current || !newPass || !confirm) {
+    message.textContent = 'Lütfen tüm alanları doldurun.';
+    return;
+  }
+
+  if (newPass.length < 6) {
+    message.textContent = 'Yeni şifre en az 6 karakter olmalı.';
+    return;
+  }
+
+  if (newPass !== confirm) {
+    message.textContent = 'Yeni şifreler eşleşmiyor.';
+    return;
+  }
+
+  message.textContent = 'Şifre güncelleniyor...';
+
+  const { data: userData, error: userError } =
+    await authClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    message.textContent = 'Oturum bulunamadı. Tekrar giriş yapın.';
+    return;
+  }
+
+  const { error: verifyError } =
+    await authClient.auth.signInWithPassword({
+      email: userData.user.email,
+      password: current
+    });
+
+  if (verifyError) {
+    message.textContent = 'Mevcut şifre yanlış.';
+    return;
+  }
+
+  const { error } = await authClient.auth.updateUser({
+    password: newPass
+  });
+
+  if (error) {
+    message.textContent = 'Şifre değiştirilemedi: ' + error.message;
+    return;
+  }
+
+  $('#currentPassword').value = '';
+  $('#newPassword').value = '';
+  $('#confirmNewPassword').value = '';
+
+  message.textContent = 'Şifreniz başarıyla değiştirildi!';
+});
 async function refreshAuth() {
   const { data, error } = await authClient.auth.getUser();
   const user = error ? null : data.user;

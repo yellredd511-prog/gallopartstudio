@@ -442,6 +442,7 @@ $('#adminOpen').addEventListener('click', async () => {
   await loadAdminOrders();
 });
 
+
 async function loadAdminOrders() {
   const status = document.getElementById('adminStatus');
   const container = document.getElementById('adminOrders');
@@ -460,6 +461,7 @@ async function loadAdminOrders() {
   const { data: orders, error } = await authClient
     .from('orders')
     .select('*')
+    .order('created_at', { ascending: false })
     .limit(100);
 
   if (error) {
@@ -471,6 +473,17 @@ async function loadAdminOrders() {
     status.textContent = 'No orders found.';
     return;
   }
+
+  const statuses = [
+    'Yeni',
+    'İnceleniyor',
+    'Fiyat teklifi gönderildi',
+    'Onaylandı',
+    'Boyama yapılıyor',
+    'Kargolandı',
+    'Tamamlandı',
+    'İptal edildi'
+  ];
 
   status.textContent = orders.length + ' order(s) found.';
 
@@ -489,6 +502,70 @@ async function loadAdminOrders() {
     const heading = document.createElement('h2');
     heading.textContent = 'Order #' + (order.id || 'N/A');
     card.appendChild(heading);
+
+    const statusLabel = document.createElement('label');
+    statusLabel.textContent = 'Order Status: ';
+    statusLabel.style.fontWeight = 'bold';
+
+    const statusSelect = document.createElement('select');
+    statusSelect.style.cssText = `
+      display:block;
+      width:100%;
+      max-width:350px;
+      padding:12px;
+      margin:10px 0;
+      border:1px solid #ccc;
+      border-radius:5px;
+    `;
+
+    statuses.forEach(value => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = value;
+      option.selected = (order.status || 'Yeni') === value;
+      statusSelect.appendChild(option);
+    });
+
+    card.appendChild(statusLabel);
+    card.appendChild(statusSelect);
+
+    const saveButton = document.createElement('button');
+    saveButton.textContent = 'Save Status';
+    saveButton.style.cssText = `
+      padding:11px 18px;
+      background:#172b3b;
+      color:white;
+      border:0;
+      border-radius:5px;
+      cursor:pointer;
+    `;
+
+    const saveMessage = document.createElement('p');
+    saveMessage.setAttribute('aria-live', 'polite');
+
+    saveButton.onclick = async () => {
+      saveButton.disabled = true;
+      saveMessage.textContent = 'Saving...';
+
+      try {
+        const { error: updateError } = await authClient
+          .from('orders')
+          .update({ status: statusSelect.value })
+          .eq('id', order.id);
+
+        if (updateError) throw updateError;
+
+        order.status = statusSelect.value;
+        saveMessage.textContent = 'Status saved successfully!';
+      } catch (err) {
+        saveMessage.textContent = 'Could not save: ' + err.message;
+      } finally {
+        saveButton.disabled = false;
+      }
+    };
+
+    card.appendChild(saveButton);
+    card.appendChild(saveMessage);
 
     const details = [
       ['Customer', order.customer_email],
@@ -553,5 +630,3 @@ async function loadAdminOrders() {
     container.appendChild(card);
   }
 }
-</script>
-</body></html>

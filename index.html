@@ -263,7 +263,6 @@ async function refreshAuth() {
 
   authLogout.style.display = user ? 'inline-block' : 'none';
 
-async function refreshAuth() {
   const { data, error } = await authClient.auth.getUser();
   const user = error ? null : data.user;
 

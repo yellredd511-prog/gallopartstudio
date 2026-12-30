@@ -166,13 +166,15 @@ $('#orderForm').addEventListener('submit', async e => {
             .from('orders')
             .insert({
                 user_id: user.id,
-                customer_email: user.email,
-                style: selectedText('style') || 'Not specified',               painting_style: selectedText('style') || 'Not specified',
-                canvas_size: selectedText('size'),
-                surface: selectedText('surface'),
-                people: selectedText('people'),
-                notes: $('#notes').value,
-                photo_paths: uploadedPaths
+customer_email: user.email,
+style: selectedText('style') || 'Not specified',
+painting_style: selectedText('style') || 'Not specified',
+canvas_size: selectedText('size') || 'Not specified',
+surface: selectedText('surface') || 'Not specified',
+people: selectedText('people') || 'Not specified',
+subjects: selectedText('people') || 'Not specified',
+notes: $('#notes').value || '',
+photo_paths: uploadedPaths
             });
 
         if (orderError) throw orderError;

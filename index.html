@@ -1006,5 +1006,32 @@ async function loadAdminOrders() {
     adminB.style.setProperty('position', 'relative', 'important');
   }
 </script>
+  <script>
+  const authModalEl = document.getElementById('authModal');
+  const adminBtnEl = document.getElementById('adminOpen');
+  const closeAuthBtn = document.getElementById('closeAuth');
+
+  function syncModalAdmin() {
+    if (!authModalEl || !adminBtnEl) return;
+    const isOpen = getComputedStyle(authModalEl).display !== 'none';
+    adminBtnEl.style.setProperty('display', isOpen ? 'none' : 'block', 'important');
+  }
+
+  if (closeAuthBtn) {
+    closeAuthBtn.addEventListener('click', () => {
+      authModalEl.style.display = 'none';
+      document.body.style.overflow = '';
+      syncModalAdmin();
+    });
+  }
+
+  if (authModalEl) {
+    new MutationObserver(syncModalAdmin).observe(authModalEl, {
+      attributes: true,
+      attributeFilter: ['style', 'class']
+    });
+  }
+  syncModalAdmin();
+</script>
 </body>
 </html>

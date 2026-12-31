@@ -41,8 +41,21 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
 @media(max-width:540px){.section{padding-top:55px;padding-bottom:55px}.section-title{font-size:32px}.gallery{grid-template-columns:1fr 1fr;gap:10px}.product img{height:170px}.product-info{padding:11px}.product h3{font-size:15px}.steps,.testimonials{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.order-card{padding:20px}.proof-inner{gap:15px}.proof span{font-size:10px}.footer-inner{grid-template-columns:1fr}.head-actions{margin-left:auto}.bag{padding:8px 10px}}
 
 /* Customer account modal */
-.auth-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:1000;align-items:center;justify-content:center;padding:20px}
-.auth-panel{
+.auth-overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.58);
+  z-index:1000;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  box-sizing:border-box;
+}
+
+.auth-overlay[style*="display: flex"]{
+  display:flex !important;
+}.auth-panel{
   position:relative;
   background:#fff;
   width:100%;

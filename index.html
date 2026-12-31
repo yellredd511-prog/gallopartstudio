@@ -429,7 +429,100 @@ $('#placeOrderButton').textContent=transfer?'Place bank transfer order':'Card pa
 document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener('change',updatePaymentDisplay));
 $('#goCheckout').addEventListener('click',()=>{if(!cart.length)return;const total=cart.reduce((n,x)=>n+Number(x.price),0);$('#checkoutSummary').innerHTML='<h3>Order summary</h3><p>'+cart.map(x=>x.name+' — '+money(x.price)).join('<br>')+'</p><p>Subtotal: <strong>'+money(total)+'</strong></p>';updatePaymentDisplay();showPage('checkoutPage');});
 $('#backToCart').addEventListener('click',()=>{renderCart();showPage('cartPage')});
-$('#checkoutForm').addEventListener('submit',e=>{e.preventDefault();if(!cart.length){$('#checkoutMessage').textContent='Your cart is empty.';return;}if(selectedPayment()!=='transfer'){return;}const subtotal=cart.reduce((n,x)=>n+Number(x.price),0);const discount=subtotal*.05;const order={reference:'GA-'+Date.now(),items:cart,customer:{name:$('#checkoutName').value,email:$('#checkoutEmail').value,phone:$('#checkoutPhone').value,country:$('#checkoutCountry').value,address:$('#checkoutAddress').value},paymentMethod:'bank_transfer',subtotal,discount,total:subtotal-discount,status:'awaiting_bank_transfer',createdAt:new Date().toISOString()};localStorage.setItem('gallopLastOrder',JSON.stringify(order));$('#checkoutMessage').textContent='Your order '+order.reference+' has been saved as awaiting bank transfer. Please transfer '+money(order.total)+' to the bank account shown above. The order is not marked as paid until the transfer is verified.';cart=[];saveCart();$('#placeOrderButton').disabled=true;$('#placeOrderButton').textContent='Order placed';});
+$('#checkoutForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const message = $('#checkoutMessage');
+  const button = $('#placeOrderButton');
+  if (!cart.length) { message.textContent = 'Your cart is empty.'; return; }
+  if (selectedPayment() !== 'transfer') return;
+
+  const subtotal = cart.reduce((n, x) => n + Number(x.price), 0);
+  const discount = Math.round(subtotal * 0.05 * 100) / 100;
+  const total = Math.round((subtotal - discount) * 100) / 100;
+  const reference = 'GA-' + Date.now();
+  const items = cart.map(x => ({
+    name: String(x.name || 'Artwork'),
+    price: Number(x.price) || 0,
+    qty: Number(x.qty) || 1,
+    type: String(x.type || 'ready'),
+    style: x.style || null,
+    size: x.size || null,
+    surface: x.surface || null,
+    subjects: x.subjects || null,
+    notes: x.notes || null
+  }));
+  const customer = {
+    name: $('#checkoutName').value.trim(),
+    email: $('#checkoutEmail').value.trim(),
+    phone: $('#checkoutPhone').value.trim(),
+    country: $('#checkoutCountry').value.trim(),
+    address: $('#checkoutAddress').value.trim()
+  };
+
+  button.disabled = true;
+  button.textContent = 'Saving order...';
+  message.textContent = 'Submitting your order securely...';
+
+  try {
+    const { data: authData, error: authError } = await authClient.auth.getUser();
+    if (authError) throw authError;
+    const user = authData?.user || null;
+    const itemSummary = items.map(x => x.name + ' (' + money(x.price) + ')').join(' | ');
+    const notes = [
+      'Website checkout reference: ' + reference,
+      'Customer: ' + customer.name,
+      'Phone: ' + customer.phone,
+      'Country: ' + customer.country,
+      'Shipping address: ' + customer.address,
+      'Items: ' + itemSummary,
+      'Subtotal: ' + money(subtotal),
+      'Bank transfer discount (5%): ' + money(discount),
+      'Total: ' + money(total),
+      'Payment method: Bank transfer / EFT'
+    ].join('\n');
+
+    const orderPayload = {
+      user_id: user ? user.id : null,
+      customer_email: customer.email,
+      style: 'Website checkout',
+      painting_style: 'Website checkout',
+      canvas_size: 'See order items',
+      surface: 'See order items',
+      subjects: itemSummary,
+      people: itemSummary,
+      notes,
+      photo_paths: [],
+      status: 'Havale bekleniyor',
+      order_reference: reference,
+      customer_name: customer.name,
+      customer_phone: customer.phone,
+      customer_country: customer.country,
+      shipping_address: customer.address,
+      order_items: items,
+      subtotal,
+      discount,
+      total,
+      payment_method: 'bank_transfer',
+      currency: 'USD'
+    };
+
+    const { error: insertError } = await authClient.from('orders').insert(orderPayload);
+    if (insertError) throw insertError;
+
+    const order = { reference, items, customer, paymentMethod: 'bank_transfer', subtotal, discount, total, status: 'Havale bekleniyor', createdAt: new Date().toISOString() };
+    localStorage.setItem('gallopLastOrder', JSON.stringify(order));
+    message.textContent = 'Your order ' + reference + ' has been saved. Amount due: ' + money(total) + '. Status: awaiting bank transfer verification. Your order is now visible in the admin panel.';
+    cart = [];
+    saveCart();
+    renderCart();
+    button.textContent = 'Order saved';
+  } catch (err) {
+    console.error('Order submission failed:', err);
+    message.textContent = 'Order could not be saved: ' + (err?.message || 'Unknown error') + '. Please try again or contact the studio.';
+    button.disabled = false;
+    button.textContent = 'Place bank transfer order';
+  }
+});
 updateCartCount();
 function price(){ $('#estimate').textContent='Quote'; }['size','surface','people'].forEach(id=>$('#'+id).addEventListener('change',price));
 $('#orderForm').addEventListener('submit', e => {
@@ -966,6 +1059,8 @@ async function loadAdminOrders() {
 
   const statuses = [
     'Yeni',
+    'Havale bekleniyor',
+    'Ödeme doğrulandı',
     'İnceleniyor',
     'Fiyat teklifi gönderildi',
     'Onaylandı',
@@ -1058,7 +1153,16 @@ async function loadAdminOrders() {
     card.appendChild(saveMessage);
 
     const details = [
-      ['Customer', order.customer_email],
+      ['Order reference', order.order_reference],
+      ['Customer name', order.customer_name],
+      ['Customer email', order.customer_email],
+      ['Phone', order.customer_phone],
+      ['Country', order.customer_country],
+      ['Shipping address', order.shipping_address],
+      ['Payment method', order.payment_method],
+      ['Subtotal', order.subtotal == null ? '' : money(order.subtotal)],
+      ['Discount', order.discount == null ? '' : money(order.discount)],
+      ['Total', order.total == null ? '' : money(order.total)],
       ['Date', order.created_at],
       ['Painting style', order.painting_style || order.style],
       ['Canvas size', order.canvas_size],

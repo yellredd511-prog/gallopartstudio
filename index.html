@@ -140,18 +140,23 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
 
 
 
-<div id="passwordFields" style="display:none">
-<label>New Password / Yeni Şifre</label>
+<h3>Change Password / Şifre Değiştir</h3>
+
+<label>Current Password / Mevcut Şifre</label>
 <input id="currentPassword" type="password" placeholder="Current password">
 
-<input id="newPassword" type="password" minlength="6" placeholder="New password">
 <label>New Password / Yeni Şifre</label>
+<input id="newPassword" type="password" minlength="6" placeholder="New password">
+
 <label>Confirm New Password / Yeni Şifre Tekrar</label>
 <input id="confirmNewPassword" type="password" minlength="6" placeholder="Confirm new password">
 
 <button id="changePassword" class="auth-submit" type="button">
 Change Password / Şifreyi Değiştir
 </button>
+
+<p id="passwordMessage"></p>
+
 
 <p id="passwordMessage"></p>
   </div>

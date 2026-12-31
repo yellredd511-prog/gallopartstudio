@@ -53,9 +53,27 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
   box-sizing:border-box;
 }
 
-.auth-overlay[style*="display: flex"]{
-  display:flex !important;
-}.auth-panel{
+.auth-overlay[style*="display: flex"] {
+  display: flex !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+  box-sizing: border-box !important;
+  z-index: 10000 !important;
+}
+
+.auth-panel {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 430px !important;
+  margin: auto !important;
+  flex: 0 1 430px !important;
+  box-sizing: border-box !important;
+}
   position:relative;
   background:#fff;
   width:100%;

@@ -657,9 +657,9 @@ async function refreshAuth() {
 
   const adminButton = $('#adminOpen');
   adminButton.style.display =
-    user && user.email === 'yellredd511@gmail.com'
-      ? 'block'
-      : 'none';
+  user && user.email === 'yellredd511@gmail.com'
+    ? 'inline-block'
+    : 'none';
 
   const customerAccount = $('#customerAccount');
 
@@ -686,8 +686,16 @@ async function refreshAuth() {
   }
 }
 
-$('#closeAuth').addEventListener('click', () => { authModal.style.display = 'none'; });
-authModal.addEventListener('click', e => { if (e.target === authModal) authModal.style.display = 'none'; });
+$('#closeAuth').addEventListener('click', () => {
+  authModal.style.display = 'none';
+  document.body.style.overflow = '';
+});
+authModal.addEventListener('click', e => {
+  if (e.target === authModal) {
+    authModal.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+});
 authSwitch.addEventListener('click', () => {
   authMode = authMode === 'login' ? 'signup' : 'login';
   authMessage.textContent = ''; authPassword.value = ''; authPasswordConfirm.value = ''; authText();

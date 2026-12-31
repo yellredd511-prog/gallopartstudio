@@ -280,6 +280,27 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
   <div class="wrap center"><div class="kicker">Almost there</div><h2 class="section-title">Checkout</h2><p class="sub">Review your order and enter your contact and delivery details.</p></div>
   <div class="order-card" style="max-width:850px">
     <div id="checkoutSummary"></div>
+    <div style="margin:22px 0;padding:20px;border:1px solid #e5e6e4;border-radius:12px">
+      <h3 style="margin-top:0">Choose payment method</h3>
+      <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;cursor:pointer">
+        <input type="radio" name="paymentMethod" value="transfer" checked style="margin-top:5px">
+        <span><strong>Bank transfer / EFT</strong><br><small>Get 5% discount when paying by bank transfer.</small></span>
+      </label>
+      <label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0;cursor:pointer">
+        <input type="radio" name="paymentMethod" value="card" style="margin-top:5px">
+        <span><strong>Credit / Debit Card</strong><br><small>Card payment will be available once the secure payment provider is connected.</small></span>
+      </label>
+      <div id="transferDetails" style="padding:16px;background:#f7f7f5;border-radius:8px;margin-top:16px">
+        <p style="margin-top:0"><strong>Bank transfer details</strong></p>
+        <p style="margin:7px 0">Bank: <strong>[BANK NAME – TO BE ADDED]</strong></p>
+        <p style="margin:7px 0">Account holder: <strong>[ACCOUNT HOLDER – TO BE ADDED]</strong></p>
+        <p style="margin:7px 0">IBAN: <strong>[IBAN – TO BE ADDED]</strong></p>
+        <small>Please transfer the discounted total shown below. Your order is not confirmed as paid until the transfer is received and verified.</small>
+      </div>
+      <div id="cardNotice" style="display:none;padding:16px;background:#f7f7f5;border-radius:8px;margin-top:16px">
+        <strong>Card payments are not active yet.</strong><br><small>Secure card processing must be connected before customers can pay by card. No card details should be entered on this website.</small>
+      </div>
+    </div>
     <form id="checkoutForm">
       <div class="form-grid">
         <div class="field"><label for="checkoutName">Full name</label><input id="checkoutName" required></div>
@@ -288,8 +309,9 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
         <div class="field"><label for="checkoutCountry">Country</label><input id="checkoutCountry" required></div>
         <div class="field full"><label for="checkoutAddress">Shipping address</label><textarea id="checkoutAddress" required></textarea></div>
       </div>
-      <p class="small" style="margin-top:18px">Payment is not connected yet. Submitting this step will not charge you. We will contact you to confirm the order and payment arrangements.</p>
-      <button class="btn dark form-submit" type="submit">Submit order request</button>
+      <div id="paymentTotals" style="margin:18px 0;padding:16px;border-top:1px solid #e5e6e4"></div>
+      <p class="small" style="margin-top:18px">Bank transfer orders remain pending until payment is received and verified. Card payment is not active yet.</p>
+      <button class="btn dark form-submit" id="placeOrderButton" type="submit">Place bank transfer order</button>
       <p id="checkoutMessage" class="small" aria-live="polite"></p>
     </form>
     <button type="button" class="btn outline" id="backToCart">← Back to cart</button>
@@ -401,9 +423,13 @@ function showPage(which){['cartPage','checkoutPage'].forEach(id=>$('#'+id).style
 function renderCart(){const box=$('#cartItems'),summary=$('#cartSummary');box.replaceChildren();if(!cart.length){box.innerHTML='<p style="text-align:center;padding:30px">Your cart is empty.</p>';summary.textContent='';$('#goCheckout').disabled=true;return;}$('#goCheckout').disabled=false;cart.forEach(item=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px 0;border-bottom:1px solid #e5e6e4;flex-wrap:wrap';const title=document.createElement('strong');title.textContent=item.name;const amount=document.createElement('span');amount.textContent=money(item.price);const remove=document.createElement('button');remove.type='button';remove.className='btn outline';remove.textContent='Remove';remove.onclick=()=>{cart=cart.filter(x=>x.id!==item.id);saveCart();renderCart();};row.append(title,amount,remove);box.appendChild(row);});const total=cart.reduce((n,x)=>n+Number(x.price),0);summary.innerHTML='<strong style="font-size:22px">Total: '+money(total)+'</strong>'}
 $('#bag').addEventListener('click',()=>{renderCart();showPage('cartPage')});
 $('#continueShopping').addEventListener('click',()=>showPage(null));
-$('#goCheckout').addEventListener('click',()=>{if(!cart.length)return;const total=cart.reduce((n,x)=>n+Number(x.price),0);$('#checkoutSummary').innerHTML='<h3>Order summary</h3><p>'+cart.map(x=>x.name+' — '+money(x.price)).join('<br>')+'</p><h3>Total: '+money(total)+'</h3>';showPage('checkoutPage');});
+function selectedPayment(){return document.querySelector('input[name="paymentMethod"]:checked')?.value||'transfer';}
+function updatePaymentDisplay(){const total=cart.reduce((n,x)=>n+Number(x.price),0);const transfer=selectedPayment()==='transfer';const discount=transfer?total*.05:0;const payable=total-discount;$('#transferDetails').style.display=transfer?'block':'none';$('#cardNotice').style.display=transfer?'none':'block';$('#paymentTotals').innerHTML='<p>Subtotal: <strong>'+money(total)+'</strong></p>'+(transfer?'<p style="color:#28734a">Bank transfer discount (5%): <strong>−'+money(discount)+'</strong></p>':'')+'<h3>Amount to pay: '+money(payable)+'</h3>';
+$('#placeOrderButton').textContent=transfer?'Place bank transfer order':'Card payment unavailable';$('#placeOrderButton').disabled=!transfer;}
+document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener('change',updatePaymentDisplay));
+$('#goCheckout').addEventListener('click',()=>{if(!cart.length)return;const total=cart.reduce((n,x)=>n+Number(x.price),0);$('#checkoutSummary').innerHTML='<h3>Order summary</h3><p>'+cart.map(x=>x.name+' — '+money(x.price)).join('<br>')+'</p><p>Subtotal: <strong>'+money(total)+'</strong></p>';updatePaymentDisplay();showPage('checkoutPage');});
 $('#backToCart').addEventListener('click',()=>{renderCart();showPage('cartPage')});
-$('#checkoutForm').addEventListener('submit',e=>{e.preventDefault();if(!cart.length){$('#checkoutMessage').textContent='Your cart is empty.';return;}const order={reference:'GA-'+Date.now(),items:cart,customer:{name:$('#checkoutName').value,email:$('#checkoutEmail').value,phone:$('#checkoutPhone').value,country:$('#checkoutCountry').value,address:$('#checkoutAddress').value},total:cart.reduce((n,x)=>n+Number(x.price),0),createdAt:new Date().toISOString()};const subject=encodeURIComponent('GallopArtStudio order request '+order.reference);const body=encodeURIComponent('Order: '+order.reference+'\nName: '+order.customer.name+'\nEmail: '+order.customer.email+'\nPhone: '+order.customer.phone+'\nCountry: '+order.customer.country+'\nAddress: '+order.customer.address+'\n\nItems:\n'+order.items.map(x=>x.name+' — '+money(x.price)).join('\n')+'\nTotal: '+money(order.total)+'\n\nPayment has not been made.');localStorage.setItem('gallopLastOrder',JSON.stringify(order));$('#checkoutMessage').textContent='Your email app will open with the order request. No payment will be taken.';window.open('https://wa.me/905415403973?text='+encodeURIComponent('Order request '+order.reference+'\nName: '+order.customer.name+'\nEmail: '+order.customer.email+'\nPhone: '+order.customer.phone+'\nCountry: '+order.customer.country+'\nAddress: '+order.customer.address+'\n\nItems:\n'+order.items.map(x=>x.name+' — '+money(x.price)).join('\n')+'\nTotal: '+money(order.total)+'\n\nPayment has not been made.'),'_blank','noopener');cart=[];saveCart();});
+$('#checkoutForm').addEventListener('submit',e=>{e.preventDefault();if(!cart.length){$('#checkoutMessage').textContent='Your cart is empty.';return;}if(selectedPayment()!=='transfer'){return;}const subtotal=cart.reduce((n,x)=>n+Number(x.price),0);const discount=subtotal*.05;const order={reference:'GA-'+Date.now(),items:cart,customer:{name:$('#checkoutName').value,email:$('#checkoutEmail').value,phone:$('#checkoutPhone').value,country:$('#checkoutCountry').value,address:$('#checkoutAddress').value},paymentMethod:'bank_transfer',subtotal,discount,total:subtotal-discount,status:'awaiting_bank_transfer',createdAt:new Date().toISOString()};localStorage.setItem('gallopLastOrder',JSON.stringify(order));$('#checkoutMessage').textContent='Your order '+order.reference+' has been saved as awaiting bank transfer. Please transfer '+money(order.total)+' to the bank account shown above. The order is not marked as paid until the transfer is verified.';cart=[];saveCart();$('#placeOrderButton').disabled=true;$('#placeOrderButton').textContent='Order placed';});
 updateCartCount();
 function price(){ $('#estimate').textContent='Quote'; }['size','surface','people'].forEach(id=>$('#'+id).addEventListener('change',price));
 $('#orderForm').addEventListener('submit', e => {

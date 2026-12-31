@@ -41,11 +41,22 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
 @media(max-width:540px){.section{padding-top:55px;padding-bottom:55px}.section-title{font-size:32px}.gallery{grid-template-columns:1fr 1fr;gap:10px}.product img{height:170px}.product-info{padding:11px}.product h3{font-size:15px}.steps,.testimonials{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.order-card{padding:20px}.proof-inner{gap:15px}.proof span{font-size:10px}.footer-inner{grid-template-columns:1fr}.head-actions{margin-left:auto}.bag{padding:8px 10px}}
 
 /* Customer account modal */
-.auth-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:10000;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
-.auth-panel{position:relative;background:#fff;width:100%;max-width:430px;max-height:85vh;overflow-y:auto;overscroll-behavior:contain;margin:auto;padding:34px;box-shadow:0 15px 50px rgba(0,0,0,.22);color:var(--ink)}
-.auth-panel h2{font:normal 30px Georgia,serif;color:var(--navy);margin:0 0 10px}
+.auth-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.auth-panel{
+  position:relative;
+  background:#fff;
+  width:100%;
+  max-width:430px;
+  max-height:85vh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:34px;
+  padding-bottom:25px;
+  box-shadow:0 15px 50px rgba(0,0,0,.22);
+  color:var(--ink);
+}.auth-panel h2{font:normal 30px Georgia,serif;color:var(--navy);margin:0 0 10px}
 .auth-panel p{font-size:13px;line-height:1.6;color:var(--muted)}
-.auth-panel input,.auth-panel textarea{width:100%;padding:13px;border:1px solid #d7dcdf;margin:8px 0}
+.auth-panel input{width:100%;padding:13px;border:1px solid #d7dcdf;margin:8px 0}
 .auth-panel button{cursor:pointer}
 .auth-close{position:absolute;right:14px;top:10px;border:0;background:none;font-size:27px;color:var(--navy)}
 .auth-submit{width:100%;margin-top:12px;padding:14px;border:0;background:var(--navy);color:#fff}
@@ -127,9 +138,6 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
 <div id="customerOrders">Loading orders...</div>
   <hr style="margin:25px 0">
 
-
-
-
 <h3>Change Password / Şifre Değiştir</h3>
 
 <label>Current Password / Mevcut Şifre</label>
@@ -145,15 +153,27 @@ footer{background:#142736;color:#fff;padding:48px 24px}.footer-inner{max-width:1
 Change Password / Şifreyi Değiştir
 </button>
 
-
-
-
-
 <p id="passwordMessage"></p>
 
 <hr style="margin:25px 0">
 
-</div>
+<div style="display:block !important; visibility:visible !important; opacity:1 !important; color:#000; border:3px solid red; padding:15px; margin-top:20px;">
+
+<h3>Change Password / Şifre Değiştir</h3>
+<label>Current Password / Mevcut Şifre</label>
+<input id="currentPassword" type="password" placeholder="Current password">
+
+<label>New Password / Yeni Şifre</label>
+<input id="newPassword" type="password" minlength="6" placeholder="New password">
+
+<label>Confirm New Password / Yeni Şifre Tekrar</label>
+<input id="confirmNewPassword" type="password" minlength="6" placeholder="Confirm new password">
+
+<button id="changePassword" class="auth-submit" type="button">
+Change Password / Şifreyi Değiştir
+</button>
+
+<p id="passwordMessage"></p>
 </div>
     <p id="authMessage" aria-live="polite"></p>
     <button class="auth-switch" id="authForgot" type="button">Forgot password?</button>
@@ -283,23 +303,11 @@ const authLogout = $('#authLogout');
 const accountButton = $('#accountButton');
 
 // Open the account window immediately, independently of Supabase loading.
-function closeAuthModal() {
-  authModal.style.display = 'none';
-  document.body.style.overflow = '';
-}
 accountButton.addEventListener('click', async () => {
   authMode = 'login';
   authMessage.textContent = '';
   authPassword.value = '';
-  document.body.style.overflow = 'hidden';
   authModal.style.display = 'flex';
-  authText();
-  await refreshAuth();
-});
-$('#closeAuth').addEventListener('click', closeAuthModal);
-authModal.addEventListener('click', e => {
-  if (e.target === authModal) closeAuthModal();
-});
   authText();
 
   if (!authInitialized) {
@@ -554,9 +562,9 @@ async function refreshAuth() {
 
   const adminButton = $('#adminOpen');
   adminButton.style.display =
-  user && user.email === 'yellredd511@gmail.com'
-    ? 'inline-block'
-    : 'none';
+    user && user.email === 'yellredd511@gmail.com'
+      ? 'block'
+      : 'none';
 
   const customerAccount = $('#customerAccount');
 
@@ -583,16 +591,8 @@ async function refreshAuth() {
   }
 }
 
-$('#closeAuth').addEventListener('click', () => {
-  authModal.style.display = 'none';
-  document.body.style.overflow = '';
-});
-authModal.addEventListener('click', e => {
-  if (e.target === authModal) {
-    authModal.style.display = 'none';
-    document.body.style.overflow = '';
-  }
-});
+$('#closeAuth').addEventListener('click', () => { authModal.style.display = 'none'; });
+authModal.addEventListener('click', e => { if (e.target === authModal) authModal.style.display = 'none'; });
 authSwitch.addEventListener('click', () => {
   authMode = authMode === 'login' ? 'signup' : 'login';
   authMessage.textContent = ''; authPassword.value = ''; authPasswordConfirm.value = ''; authText();
@@ -992,57 +992,6 @@ async function loadAdminOrders() {
 .whatsapp-float:hover {
   transform: scale(1.1);
 }
-  #authModal {
-  justify-content: center !important;
-  z-index: 10000 !important;
-}
-
-#adminOpen,
-[id*="admin"],
-.admin-panel-bar {
-  z-index: 50 !important;
-}
 </style>
- <script>
-  const authM = document.getElementById('authModal');
-  const adminB = document.getElementById('adminOpen');
-  if (authM) {
-    authM.style.setProperty('display', 'flex', 'important');
-    authM.style.setProperty('justify-content', 'center', 'important');
-    authM.style.setProperty('align-items', 'center', 'important');
-    authM.style.setProperty('z-index', '2147483647', 'important');
-  }
-  if (adminB) {
-    adminB.style.setProperty('z-index', '1', 'important');
-    adminB.style.setProperty('position', 'relative', 'important');
-  }
-</script>
-  <script>
-  const authModalEl = document.getElementById('authModal');
-  const adminBtnEl = document.getElementById('adminOpen');
-  const closeAuthBtn = document.getElementById('closeAuth');
-
-  function syncModalAdmin() {
-    if (!authModalEl || !adminBtnEl) return;
-    const isOpen = getComputedStyle(authModalEl).display !== 'none';
-    adminBtnEl.style.setProperty('display', isOpen ? 'none' : 'block', 'important');
-  }
-
-  if (closeAuthBtn) {
-    closeAuthBtn.addEventListener('click', () => {
-      authModalEl.style.display = 'none';
-      document.body.style.overflow = '';
-      syncModalAdmin();
-    });
-  }
-
-  if (authModalEl) {
-    new MutationObserver(syncModalAdmin).observe(authModalEl, {
-      attributes: true,
-      attributeFilter: ['style', 'class']
-    });
-  }
-  syncModalAdmin();
-</script>
 </body>
 </html>
